@@ -1,0 +1,226 @@
+flowchart TD
+    %% Relacion reflexiva declarada antes de USUARIO para que Mermaid la situe arriba sin cruces de lineas
+    TUT{"TUTELA (1/N)"}
+
+    %% Entidades Fuertes conectadas
+    USU[USUARIO]
+    SES[SESION]
+    TOK[TOKEN_ACCESO]
+    CITA[CITA]
+    SERV[SERVICIO]
+    REG[REGLA_RECORDATORIO]
+
+    %% Relaciones
+    MANT{"MANTIENE (1/N)"}
+    GEN{"GENERA (1/N)"}
+    RES{"RESERVA (1/N)"}
+    INC{"INCLUYE (N/M)"}
+    ENVR{"ENVIA_RECORDATORIO (N/M)"}
+
+    %% Cardinalidades Cruzadas (Look-Across)
+    %% TUTELA (reflexiva, estilo flechas opuestas con roles): un tutor tutela a (0,n) dependientes; un dependiente depende de (0,1) tutor
+    TUT -->|"tutelar<br>(0,n)"| USU
+    USU -->|"depender<br>(0,1)"| TUT
+
+    %% MANTIENE: Cada SESION pertenece a (0,1) USUARIO (0 en sesiones anonimas/CSRF); cada USUARIO mantiene (0,n) SESIONES
+    USU ---|" (0,1) "| MANT
+    MANT ---|" (0,n) "| SES
+
+    %% GENERA: Cada TOKEN_ACCESO pertenece a (1,1) USUARIO; cada USUARIO genera (0,n) TOKENS
+    USU ---|" (1,1) "| GEN
+    GEN ---|" (0,n) "| TOK
+
+    %% RESERVA: Cada CITA corresponde a (0,1) USUARIO; cada USUARIO tiene (0,n) CITAS
+    USU ---|" (0,1) "| RES
+    RES ---|" (0,n) "| CITA
+
+    %% INCLUYE: Cada SERVICIO aparece en (0,n) CITAS; cada CITA incluye (1,n) SERVICIOS
+    CITA ---|" (0,n) "| INC
+    INC ---|" (1,n) "| SERV
+
+    %% ENVIA_RECORDATORIO: Cada REGLA se envia en (0,n) CITAS; cada CITA recibe (0,n) REGLAS
+    CITA ---|" (0,n) "| ENVR
+    ENVR ---|" (0,n) "| REG
+
+    %% Atributos de USUARIO
+    u_id(["<u>id (PK)</u>"])
+    u_nom([nombre])
+    u_email([email])
+    u_pass([password])
+    u_rol([rol])
+    u_est([estado])
+    u_bloq([bloqueado])
+    u_freg([fecha_hora_registro])
+    u_tel([telefono])
+    u_sexo([sexo])
+    u_notas([notas])
+    u_rem([remember_token])
+    u_fcons([fecha_hora_consentimiento])
+    u_del([deleted_at])
+
+    USU --- u_id
+    USU --- u_nom
+    USU --- u_rol
+    USU --- u_est
+    USU --- u_bloq
+    USU --- u_freg
+    USU --- u_sexo
+    %% Atributos opcionales de USUARIO
+    USU -.- u_email
+    USU -.- u_pass
+    USU -.- u_tel
+    USU -.- u_notas
+    USU -.- u_rem
+    USU -.- u_fcons
+    USU -.- u_del
+
+    %% Atributos de SESION (alineada con tabla sessions de Laravel)
+    s_id(["<u>id (PK)</u>"])
+    s_pay([payload])
+    s_ult([ultima_actividad])
+    s_ip([ip])
+    s_ua([user_agent])
+
+    SES --- s_id
+    SES --- s_pay
+    SES --- s_ult
+    %% Atributos opcionales de SESION
+    SES -.- s_ip
+    SES -.- s_ua
+
+    %% Atributos de TOKEN_ACCESO
+    t_id(["<u>id (PK)</u>"])
+    t_tok([token])
+    t_tipo([tipo])
+    t_nemail([nuevo_email])
+    t_exp([fecha_hora_expiracion])
+
+    TOK --- t_id
+    TOK --- t_tok
+    TOK --- t_tipo
+    TOK --- t_exp
+    %% Atributos opcionales de TOKEN_ACCESO
+    TOK -.- t_nemail
+
+    %% Atributos de CITA
+    c_id(["<u>id (PK)</u>"])
+    c_ini([fecha_hora_inicio])
+    c_fin([fecha_hora_fin])
+    c_est([estado])
+    c_crea([creada_por])
+    c_fcrea([fecha_hora_creacion])
+    c_dur(["(duracion_total)"])
+    c_ncon([nombre_contacto])
+    c_tcon([telefono_contacto])
+    c_econ([email_contacto])
+    c_notas([notas])
+    c_cpor([cancelada_por])
+    c_mcan([motivo_cancelacion])
+    c_fcan([fecha_hora_cancelacion])
+    c_inc([incidencia])
+
+    CITA --- c_id
+    CITA --- c_ini
+    CITA --- c_fin
+    CITA --- c_est
+    CITA --- c_crea
+    CITA --- c_fcrea
+    CITA --- c_dur
+    %% Atributos opcionales de CITA
+    CITA -.- c_ncon
+    CITA -.- c_tcon
+    CITA -.- c_econ
+    CITA -.- c_notas
+    CITA -.- c_cpor
+    CITA -.- c_mcan
+    CITA -.- c_fcan
+    CITA -.- c_inc
+
+    %% Atributos de SERVICIO
+    sv_id(["<u>id (PK)</u>"])
+    sv_nom([nombre])
+    sv_sexo([sexo_aplicable])
+    sv_dur([duracion_minutos])
+    sv_pre([precio])
+    sv_desc([descripcion])
+    sv_del([deleted_at])
+
+    SERV --- sv_id
+    SERV --- sv_nom
+    SERV --- sv_sexo
+    SERV --- sv_dur
+    SERV --- sv_pre
+    %% Atributos opcionales de SERVICIO
+    SERV -.- sv_desc
+    SERV -.- sv_del
+
+    %% Atributos de REGLA_RECORDATORIO
+    rr_id(["<u>id (PK)</u>"])
+    rr_min([minutos_antelacion])
+    rr_act([activo])
+
+    REG --- rr_id
+    REG --- rr_min
+    REG --- rr_act
+
+    %% Atributos propios de la relacion ENVIA_RECORDATORIO
+    er_id(["<u>id (PK)</u>"])
+    er_fenv([fecha_hora_envio])
+
+    ENVR --- er_id
+    ENVR --- er_fenv
+
+    subgraph indep[" "]
+    direction TD
+    %% Entidades Independientes (Configuracion y Agenda)
+    CONF[CONFIGURACION]
+    HSEM[HORARIO_SEMANAL]
+    EXC[EXCEPCION_AGENDA]
+
+    %% Atributos de CONFIGURACION (entidad independiente - registro unico)
+    cfg_id(["<u>id (PK)</u>"])
+    cfg_res([minutos_antelacion_reserva])
+    cfg_can([minutos_antelacion_cancelacion])
+    cfg_dmax([dias_max_antelacion_reserva])
+    cfg_pre([mostrar_precio])
+    cfg_inst([instalacion_completada])
+
+    CONF --- cfg_id
+    CONF --- cfg_res
+    CONF --- cfg_can
+    CONF --- cfg_dmax
+    CONF --- cfg_pre
+    CONF --- cfg_inst
+
+    %% Atributos de HORARIO_SEMANAL (entidad independiente)
+    hs_id(["<u>id (PK)</u>"])
+    hs_dia([dia_semana])
+    hs_ini([hora_inicio])
+    hs_fin([hora_fin])
+
+    HSEM --- hs_id
+    HSEM --- hs_dia
+    HSEM --- hs_ini
+    HSEM --- hs_fin
+
+    %% Atributos de EXCEPCION_AGENDA (entidad independiente)
+    ex_id(["<u>id (PK)</u>"])
+    ex_ini([fecha_hora_inicio])
+    ex_fin([fecha_hora_fin])
+    ex_tipo([tipo])
+    ex_mot([motivo])
+
+    EXC --- ex_id
+    EXC --- ex_ini
+    EXC --- ex_fin
+    EXC --- ex_tipo
+    %% Atributos opcionales de EXCEPCION_AGENDA
+    EXC -.- ex_mot
+    end
+
+    %% Estilos visuales para distinguir Entidades y Relaciones
+    style indep fill:none,stroke:none
+    classDef entidad fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px,color:#0f172a
+    classDef relacion fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+    class USU,SES,TOK,CITA,SERV,CONF,HSEM,EXC,REG entidad
+    class TUT,MANT,GEN,RES,INC,ENVR relacion

@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lean Canvas — CitaYa (PI2 2º DAW)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-canvas: #f8fafc;
+        --card-bg: #ffffff;
+        --card-border: #cbd5e1;
+        --text-main: #0f172a;
+        --text-muted: #475569;
+        --primary: #0284c7;
+        --primary-dark: #0369a1;
+        --primary-soft: #e0f2fe;
+        --accent: #059669;
+        --accent-soft: #d1fae5;
+        --header-bg: #0f172a;
+        --tech-bg: #0f172a;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family:
+          "Plus Jakarta Sans",
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background-color: #cbd5e1;
+        color: var(--text-main);
+        padding: 10px;
+        font-size: 8.5px;
+        line-height: 1.25;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .toolbar {
+        max-width: 289mm;
+        margin: 0 auto 8px auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #ffffff;
+        padding: 8px 16px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+      }
+
+      .toolbar h2 {
+        font-size: 13px;
+        font-weight: 700;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .btn-print {
+        background: #0284c7;
+        color: #fff;
+        border: none;
+        padding: 6px 14px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 11px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: background 0.15s;
+      }
+
+      .btn-print:hover {
+        background: #0369a1;
+      }
+
+      /* THE EXACT A4 LANDSCAPE CONTAINER */
+      .canvas-container {
+        width: 289mm;
+        height: 198mm;
+        max-height: 198mm;
+        margin: 0 auto;
+        background: #ffffff;
+        border-radius: 6px;
+        overflow: hidden;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        border: 1px solid #94a3b8;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      /* HEADER */
+      .header {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        color: #ffffff;
+        padding: 6px 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2.5px solid #0284c7;
+        flex-shrink: 0;
+      }
+
+      .header-left {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+      }
+
+      .header-title {
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: -0.4px;
+        color: #38bdf8;
+      }
+
+      .header-subtitle {
+        font-size: 10px;
+        font-weight: 500;
+        color: #cbd5e1;
+      }
+
+      .header-badges {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+
+      .badge {
+        font-size: 8px;
+        font-weight: 600;
+        padding: 2.5px 6px;
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #f8fafc;
+      }
+
+      .badge-primary {
+        background: #0284c7;
+        border-color: #38bdf8;
+        color: #ffffff;
+      }
+
+      /* CANVAS GRID (5 COLUMNS x 3 ROWS) */
+      .lean-grid {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 0.72fr);
+        background-color: #cbd5e1;
+        gap: 1px;
+        overflow: hidden;
+      }
+
+      .box {
+        background: #ffffff;
+        padding: 6px 8px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+      }
+
+      .box-header {
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .box-num {
+        font-size: 7.5px;
+        font-weight: 800;
+        background: #e0f2fe;
+        color: #0369a1;
+        padding: 1px 4px;
+        border-radius: 2px;
+      }
+
+      .box-title {
+        font-size: 9.5px;
+        font-weight: 700;
+        color: #0f172a;
+        text-transform: uppercase;
+        letter-spacing: 0.2px;
+      }
+
+      .box-body ul {
+        list-style-type: disc;
+        padding-left: 11px;
+        display: flex;
+        flex-direction: column;
+        gap: 2.5px;
+      }
+
+      .box-body li {
+        color: #334155;
+        font-size: 8px;
+        line-height: 1.25;
+      }
+
+      .box-body strong {
+        color: #0f172a;
+      }
+
+      /* SUB-BOXES */
+      .subcard {
+        margin-top: 5px;
+        background: #f8fafc;
+        border: 1px dashed #94a3b8;
+        border-radius: 4px;
+        padding: 4px 6px;
+      }
+
+      .subcard-title {
+        font-size: 7.5px;
+        font-weight: 700;
+        color: #475569;
+        text-transform: uppercase;
+        margin-bottom: 2px;
+      }
+
+      .subcard p {
+        font-size: 7.5px;
+        color: #334155;
+        line-height: 1.2;
+      }
+
+      /* GRID SPANS */
+      .box-problem {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+      }
+
+      .box-solution {
+        grid-column: 2;
+        grid-row: 1;
+      }
+
+      .box-metrics {
+        grid-column: 2;
+        grid-row: 2;
+      }
+
+      .box-uvp {
+        grid-column: 3;
+        grid-row: 1 / span 2;
+        background: #fcfdfe;
+        border-left: 1.5px solid #38bdf8;
+        border-right: 1.5px solid #38bdf8;
+      }
+
+      .box-advantage {
+        grid-column: 4;
+        grid-row: 1;
+      }
+
+      .box-channels {
+        grid-column: 4;
+        grid-row: 2;
+      }
+
+      .box-segments {
+        grid-column: 5;
+        grid-row: 1 / span 2;
+      }
+
+      .box-costs {
+        grid-column: 1 / span 2;
+        grid-row: 3;
+      }
+
+      .box-revenue {
+        grid-column: 3 / span 3;
+        grid-row: 3;
+      }
+
+      /* UVP HIGHLIGHT */
+      .uvp-quote {
+        font-size: 8.5px;
+        font-weight: 700;
+        color: #0369a1;
+        background: #e0f2fe;
+        padding: 5px 6px;
+        border-radius: 4px;
+        border-left: 2.5px solid #0284c7;
+        margin-bottom: 5px;
+        line-height: 1.25;
+      }
+
+      /* TECHNICAL FOOTER */
+      .tech-footer {
+        background: #0f172a;
+        color: #f8fafc;
+        padding: 6px 12px;
+        border-top: 2px solid #0284c7;
+        flex-shrink: 0;
+      }
+
+      .tech-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 4px;
+      }
+
+      .tech-header h3 {
+        font-size: 9px;
+        font-weight: 800;
+        color: #38bdf8;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+
+      .tech-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+
+      .tech-col {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 4px 6px;
+        border-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .tech-col-title {
+        font-weight: 700;
+        color: #93c5fd;
+        margin-bottom: 2px;
+        font-size: 8px;
+      }
+
+      .tech-col p {
+        color: #cbd5e1;
+        font-size: 7.5px;
+        line-height: 1.2;
+      }
+
+      /* PRINT SPECIFIC */
+      @page {
+        size: A4 landscape;
+        margin: 4mm;
+      }
+
+      @media print {
+        html,
+        body {
+          width: 289mm;
+          height: 198mm;
+          margin: 0 !important;
+          padding: 0 !important;
+          background: #ffffff !important;
+          overflow: hidden !important;
+        }
+        .toolbar {
+          display: none !important;
+        }
+        .canvas-container {
+          width: 289mm !important;
+          height: 198mm !important;
+          max-height: 198mm !important;
+          margin: 0 !important;
+          border: 1px solid #64748b !important;
+          box-shadow: none !important;
+          border-radius: 4px !important;
+          page-break-after: avoid !important;
+          page-break-inside: avoid !important;
+          break-inside: avoid !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <h2>
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#0284c7"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+          ></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+          <polyline points="10 9 9 9 8 9"></polyline>
+        </svg>
+        Lienzo Lean Canvas — CitaYa (Peluquería Davinia)
+      </h2>
+      <button class="btn-print" onclick="window.print()">
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polyline points="6 9 6 2 18 2 18 9"></polyline>
+          <path
+            d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+          ></path>
+          <rect x="6" y="14" width="12" height="8"></rect>
+        </svg>
+        Guardar como PDF / Imprimir (A4 Horizontal)
+      </button>
+    </div>
+
+    <div class="canvas-container">
+      <!-- HEADER -->
+      <header class="header">
+        <div class="header-left">
+          <h1 class="header-title">CitaYa</h1>
+          <p class="header-subtitle">
+            Automatización de citas para casos de agenda única — Caso:
+            <strong>Peluquería Davinia</strong>
+          </p>
+        </div>
+        <div class="header-badges">
+          <span class="badge"
+            >Alumno: <strong>Jose Ramón Heredia Silvestre</strong></span
+          >
+          <span class="badge">Módulo: <strong>PI2 (2º DAW)</strong></span>
+          <span class="badge badge-primary">CEEDCV</span>
+          <span class="badge"
+            >Profesor: <strong>Sergi García Barea</strong></span
+          >
+        </div>
+      </header>
+
+      <!-- 9 BOXES GRID -->
+      <main class="lean-grid">
+        <!-- 1. PROBLEMA -->
+        <section class="box box-problem">
+          <div class="box-header">
+            <span class="box-num">01</span>
+            <h2 class="box-title">Problema</h2>
+          </div>
+          <div class="box-body">
+            <ul>
+              <li>
+                <strong>Interrupciones constantes:</strong> La peluquera trabaja
+                sola y tiene que parar cortes o tintes para atender solicitudes
+                de reserva.
+              </li>
+              <li>
+                <strong>Sobrecarga de trabajo:</strong> Pérdida de tiempo al
+                final del día agendando citas.
+              </li>
+              <li>
+                <strong>Miedo al descontrol:</strong> Temor a demoras excesivas
+                o a reservas no atendidas, lo cual supone pérdida de clientes.
+              </li>
+            </ul>
+          </div>
+          <div class="subcard">
+            <div class="subcard-title">Alternativas actuales</div>
+            <p>
+              Plataformas comerciales de reservas (Treatwell, Booksy, Fresha),
+              que cobran comisiones elevadas, y no se adaptan bien a las
+              peculiaridades de su negocio
+            </p>
+          </div>
+        </section>
+
+        <!-- 4. SOLUCIÓN -->
+        <section class="box box-solution">
+          <div class="box-header">
+            <span class="box-num">04</span>
+            <h2 class="box-title">Solución (MVP)</h2>
+          </div>
+          <div class="box-body">
+            <ul>
+              <li>
+                <strong>Cálculo inteligente de huecos:</strong> Sumatorio de
+                tiempos de servicios seleccionados, mostrando los tramos libres
+              </li>
+              <li>
+                <strong>Supervisión:</strong> Solamente la profesional puede
+                registrar clientes, y son estos clientes los que pueden agendar.
+                Únicamente se les permite una cita activa. Y la administradora
+                puede bloquearlos si detecta mal uso.
+              </li>
+              <li>
+                <strong>Zona de clientes:</strong> Acceso al listado de clientes
+                y notas privadas (ej: "conserje Paluzie") y opción de bloqueo
+                ante, p. ej. ausencias injustificadas.
+              </li>
+              <li>
+                <strong>Notificaciones:</strong> Tanto a la profesional como
+                recordatorios a los clientes.
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 3. PROPOSICIÓN DE VALOR ÚNICA -->
+        <section class="box box-uvp">
+          <div class="box-header">
+            <span class="box-num">03</span>
+            <h2 class="box-title">Proposición de Valor Única</h2>
+          </div>
+          <div class="box-body">
+            <ul>
+              <li>Cero solicitudes de cita mientras desempeñas tus trabajos</li>
+              <li>Reservas 24/7 para clientes desde el móvil.</li>
+              <li>
+                Tu agenda ahora 100% digital, accesible desde cualquier lugar
+              </li>
+              <li>
+                Recibes un aviso cuando se reserva, y tú tienes la última
+                palabra, pudiendo revocar la cita
+              </li>
+              <li>El cliente recibe recordatorios de su cita</li>
+              <li>Desarrollo a medida</li>
+            </ul>
+          </div>
+          <div class="subcard">
+            <div class="subcard-title">Idea clave</div>
+            <p>
+              Automatiza tu agenda sin perder el control de tu salón: citas
+              automáticas para tus clientes, cero interrupciones mientras
+              trabajas
+            </p>
+          </div>
+        </section>
+
+        <!-- 9. VENTAJA ESPECIAL -->
+        <section class="box box-advantage">
+          <div class="box-header">
+            <span class="box-num">09</span>
+            <h2 class="box-title">Ventaja Especial</h2>
+          </div>
+          <div class="box-body">
+            <ul>
+              <li style="margin-bottom: 1rem">
+                <strong>Reserva automática 24/7 sencilla</strong>, agenda
+                virtual, recordatorios al cliente.
+                <strong>Sin comisiones por reserva</strong>.
+                <strong>Ajustable por la profesional</strong>.
+                <strong>Desarrollo a medida</strong>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 2. SEGMENTO DE CLIENTES -->
+        <section class="box box-segments">
+          <div class="box-header">
+            <span class="box-num">02</span>
+            <h2 class="box-title">Segmento de Clientes</h2>
+          </div>
+          <div class="box-body">
+            <ul>
+              <li>
+                <strong>Negocios:</strong> Salones de peluquería y centros
+                estéticos unipersonales (caso: <em>Peluquería Davinia</em>) con
+                atención previa cita.
+              </li>
+              <li>
+                <strong>Clientes:</strong> Clientela (hombres y mujeres) que
+                busca inmediatez para reservar cita online sin esperas.
+              </li>
+            </ul>
+          </div>
+          <div class="subcard">
+            <div class="subcard-title">Early Adopters</div>
+            <p>
+              Clientela fija de Peluquería Davinia, acostumbrada a acudir con
+              frecuencia quincenal o mensual.
+            </p>
+          </div>
+        </section>
+
+        <!-- 8. MÉTRICAS CLAVE -->
+        <section class="box box-metrics">
+          <div class="box-header">
+            <span class="box-num">08</span>
+            <h2 class="box-title">Métricas Clave</h2>
+          </div>
+          <div class="box-body">
+            <ul>
+              <li>
+                <strong>Reducción de interrupciones:</strong> Porcentaje de
+                llamadas y mensajes de Whatsapp evitados durante la jornada
+                laboral.
+              </li>
+              <li>
+                <strong>Adopción web:</strong> Número de citas agendadas
+                automáticamente
+              </li>
+              <li>
+                <strong>Puntualidad:</strong> Reducción de inasistencias gracias
+                a recordatorios por email.
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 5. CANALES -->
+        <section class="box box-channels">
+          <div class="box-header">
+            <span class="box-num">05</span>
+            <h2 class="box-title">Canales</h2>
+          </div>
+          <div class="box-body">
+            <ul>
+              <li>
+                Carteles con código QR en mostrador y espejos, que enlacen con
+                el sistema de reservas.
+              </li>
+              <li>
+                <strong>Web, Redes sociales, Google Business:</strong> Botón
+                directo de reserva online
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 7. ESTRUCTURA DE COSTES -->
+        <section class="box box-costs">
+          <div class="box-header">
+            <span class="box-num">07</span>
+            <h2 class="box-title">Estructura de Costes</h2>
+          </div>
+          <div class="box-body">
+            <ul>
+              <li>
+                <strong>Dominio y hosting:</strong> Dominio existente (unos 16
+                €/año) + Servidor compartido con certificado HTTPS, con BDD y
+                correo profesional (~20-30 €/mes).
+              </li>
+              <li>
+                <strong>Costes desarrollo:</strong> P. ej. suscripciones modelos
+                IA, etc.
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 6. FLUJO DE INGRESOS -->
+        <section class="box box-revenue">
+          <div class="box-header">
+            <span class="box-num">06</span>
+            <h2 class="box-title">Flujo de Ingresos</h2>
+          </div>
+          <div class="box-body">
+            <ul>
+              <li>
+                <strong
+                  >Desarrollo a medida con contrato de servicio
+                  profesional:</strong
+                >
+                Retribución abonada por la titular de Peluquería Davinia
+                mediante <strong>cuota mensual periódica</strong> acordada por
+                un tiempo determinado.
+              </li>
+              <li>
+                <strong>Servicios cubiertos:</strong> Implementación, despliegue
+                en hosting con BDD, correo profesional, mantenimiento y soporte,
+                sin comisiones por cita.
+              </li>
+              <li>
+                <strong>La profesional:</strong> va a recibir retribución
+                indirecta como consecuencia de este sistema, pudiendo prestar
+                más servicios al contar con más tiempo (le emplea menos tiempo
+                cuadrar agenda), o prescindiendo en su caso de personal auxiliar
+                (que realice este trabajo)
+              </li>
+            </ul>
+          </div>
+        </section>
+      </main>
+
+      <!-- 10. REQUISITOS TÉCNICOS Y COBERTURA CURRICULAR -->
+      <footer class="tech-footer">
+        <div class="tech-header">
+          <h3>
+            10. Cobertura Curricular y Arquitectura Técnica (2º DAW — Itinerario
+            Backend)
+          </h3>
+          <span class="badge badge-primary"
+            >PHP 8 + Laravel + Blade + MySQL</span
+          >
+        </div>
+        <div class="tech-grid">
+          <div class="tech-col">
+            <div class="tech-col-title">DWES (Entorno Servidor) y BD</div>
+            <p>
+              Modelos Eloquent, autenticación persistente (Remember Me), roles
+              (Admin/Cliente), colas de email, algoritmo de comprobación de
+              huecos libres y validaciones. BD Mysql, diseño conceptual y
+              lógico.
+            </p>
+          </div>
+          <div class="tech-col">
+            <div class="tech-col-title">DWEC (Entorno Cliente)</div>
+            <p>JavaScript para, p. ej, diálogos modales de confirmación.</p>
+          </div>
+          <div class="tech-col">
+            <div class="tech-col-title">DIW (Diseño de Interfaces)</div>
+            <p>
+              Diseño responsive <em>Mobile-First</em> adaptado a teléfonos,
+              paleta visual acorde con la estética peluquería, accesibilidad.
+            </p>
+          </div>
+          <div class="tech-col">
+            <div class="tech-col-title">DAW (Despliegue Web)</div>
+            <p>
+              Control de versiones con Git/GitHub, entorno de desarrollo con
+              sail (docker), variables seguras (.env), despliegue en producción.
+            </p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+# Carpetas excluidas del seguimiento de Git
+.agents/
+.ignored/
+
+# Archivos del sistema (macOS)
+.DS_Store
