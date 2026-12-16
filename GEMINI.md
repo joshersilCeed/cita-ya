@@ -19,6 +19,8 @@ Documentos base redactados como referencia principal del proyecto:
 - **Endpoints y contratos de vistas/rutas:** `.specify-usuario/04-endponts/`
   - `.specify-usuario/04-endponts/rutas_publicas.md`
   - `.specify-usuario/04-endponts/rutas_privadas.md`
+- **Requisitos no funcionales, priorización MoSCoW y coherencia curricular:**
+  - `.specify-usuario/05-priorizacion-moscow/moscow.md`
 
 ---
 
