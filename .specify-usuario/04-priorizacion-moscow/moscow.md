@@ -67,7 +67,7 @@ La priorización clasifica estrictamente las funcionalidades del alcance del pro
 |   **M**   | Gestión administrativa de citas (`/admin/citas`, `/admin/citas/create`, `/admin/citas/{cita}` con cliente o sin cuenta, notas privadas, anulación manual) y bloqueo secreto de clientes                             | `FR-006`, `FR-014`, `FR-031`, `FR-032`, `FR-033`, `FR-034`, `FR-035`, `FR-036` |
 |   **M**   | Correos automáticos esenciales (activación, recuperación, confirmación, cancelación y recordatorio base activo de 120 min) y cumplimiento RGPD base (`/privacidad` y baja lógica `/cuenta/baja/{token}`)            | `FR-022`, `FR-023`, `FR-038`, `FR-039`                                         |
 |   **S**   | Perfiles dependientes vinculados a tutor (`tutor_id`, pestañas en `/`, límite individual, propagación de baja RGPD e independización)                                                                               | `FR-012`, `FR-017`, `FR-020`, `FR-023`, `FR-030`                               |
-|   **S**   | Etiquetado de incidencias (`inasistencia` / `retraso`) y sección `/admin/incidencias` con filtros, ordenación y contador dinámico                                                                                   | `FR-036`                                                                       |
+|   **S**   | Etiquetado de incidencias (`inasistencia` / `retraso` en citas activas iniciadas) y sección `/admin/incidencias` (incluyendo citas `canceladas` con estilo tenue) con filtros por tipo y cliente, ordenación y contador dinámico | `FR-036`                                                                       |
 |   **S**   | Autogestión completa en `/mi-cuenta` y `/admin/mi-cuenta` (edición de perfil, contraseña, cambio diferido de correo `/cuenta/cambio-email/{token}` y gestión de vaciado/reasignación de email en `/admin/clientes`) | `FR-015`, `FR-016`, `FR-018`, `FR-019`, `FR-020`, `FR-021`                     |
 |   **S**   | Avisos automáticos por correo electrónico a la administradora (nueva cita reservada, cancelación por cliente y baja RGPD)                                                                                           | `FR-039`                                                                       |
 |   **C**   | Catálogo informativo en modo solo lectura de los 11 correos automáticos (`/admin/emails` y `/admin/emails/{claveEmail}`)                                                                                            | `FR-039`                                                                       |
@@ -81,7 +81,9 @@ La priorización clasifica estrictamente las funcionalidades del alcance del pro
 |   **W**   | Bloqueo temporal de huecos (_soft-lock_ con TTL) mientras se confirma la modal                                                                                                                                      | Fuera del MVP                                                                  |
 |   **W**   | Salto horario mínimo configurable (fijado en 1 minuto)                                                                                                                                                              | Fuera del MVP                                                                  |
 |   **W**   | Edición configurable de plantillas de correo en base de datos (`PLANTILLAS_EMAIL`)                                                                                                                                  | Fuera del MVP                                                                  |
-|   **W**   | Filtros por cancelaciones tardías o autoría de cancelación en `/admin/incidencias`                                                                                                                                  | Fuera del MVP                                                                  |
+|   **W**   | Desglose histórico congelado de precio y duración por servicio en `CITAS_SERVICIOS` y emisión de facturas detalladas                                                                                                | Fuera del MVP                                                                  |
+|   **W**   | Selección interactiva del huso horario durante la instalación inicial (zona horaria `Europe/Madrid` fijada en configuración en el MVP)                                                                              | Fuera del MVP                                                                  |
+|   **W**   | Filtros avanzados por cancelaciones tardías o autoría de cancelación (`cancelada_por`) en `/admin/incidencias`                                                                                                      | Fuera del MVP                                                                  |
 
 ---
 
@@ -104,7 +106,7 @@ Núcleo mínimo no negociable sin el cual la peluquería no puede operar su agen
 Funcionalidades de alto valor operativo que se abordan inmediatamente tras validar el bloque _Must_:
 
 1. **Perfiles dependientes (`tutor_id`):** Alta y gestión de menores vinculados a un tutor, selector de pestañas en `/`, límite individual por persona, bloqueo de cambio de sexo ante citas incompatibles, propagación de baja RGPD e independización conservando historial.
-2. **Seguimiento de incidencias (`/admin/incidencias`):** Etiquetado de citas iniciadas como `inasistencia` o `retraso` en `/admin/citas/{cita}` y consulta filtrada por tipo y campos únicos del cliente con contador dinámico.
+2. **Seguimiento de incidencias y citas canceladas (`/admin/incidencias`):** Etiquetado de citas activas ya iniciadas como `inasistencia` o `retraso` en `/admin/citas/{cita}` (nunca en citas canceladas) y consulta en `/admin/incidencias` tanto de incidencias como de citas `canceladas` (con estilo más tenue y etiqueta `Cancelada`), filtrable por tipo (`inasistencia`, `retraso`, `cancelada`) y campos únicos del cliente con contador dinámico.
 3. **Autogestión de cuenta y ciclo avanzado de correo:** Vistas `/mi-cuenta` y `/admin/mi-cuenta` con edición de datos permitidos, cambio de contraseña, cambio diferido del propio correo (`/cuenta/cambio-email/{token}`) sin riesgo de autolockeo y vaciado/reasignación de email desde administración conservando credenciales y bloqueo.
 4. **Avisos proactivos a la administradora:** Correos automáticos de aviso ante nueva reserva de cliente, anulación por cliente y baja RGPD.
 
@@ -128,7 +130,9 @@ Exclusiones explícitas documentadas para proteger el alcance y los plazos de es
 6. **Bloqueo temporal de huecos (_soft-lock_ con TTL)** mientras el usuario tiene abierta la modal de confirmación.
 7. **Salto horario mínimo configurable** (fijado en 1 minuto para evitar inconsistencias retroactivas sobre servicios existentes).
 8. **Edición de plantillas de email en base de datos (`PLANTILLAS_EMAIL`)**.
-9. **Filtros por cancelaciones tardías o autoría de cancelación** en `/admin/incidencias`.
+9. **Desglose histórico congelado de precio y duración por servicio individual en `CITAS_SERVICIOS` y emisión de facturas detalladas** (en el MVP cada cita congela su duración total en `[fecha_hora_inicio, fecha_hora_fin]` y su importe en `CITAS.precio_total`).
+10. **Selección interactiva del huso horario durante la instalación inicial** (en el MVP la zona horaria oficial del salón `Europe/Madrid` reside en el archivo centralizado de configuración general).
+11. **Filtros avanzados por cancelaciones tardías o autoría de cancelación (`cancelada_por`)** en `/admin/incidencias`.
 
 ---
 

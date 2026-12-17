@@ -44,14 +44,16 @@
 <span style="margin-left: 40px; color: #008000;">nuevo_email ACEPTA NULOS (<mark style="background-color: #ffff00;">solo informado cuando tipo = ‘cambio_email’ para mantener intacto USUARIOS.email hasta confirmar el enlace</mark>)</span><br>
 <span style="margin-left: 40px; color: #008000;">fecha_hora_expiracion es de tipo DATETIME (<mark style="background-color: #ffff00;">vigencia centralizada en archivo de configuración: 72 h para ‘activacion’; 60 min para ‘recuperacion’, ‘baja’ y ‘cambio_email’</mark>)</span></p>
 
-<p><strong>CITAS</strong> (<u>id</u>, fecha_hora_inicio, fecha_hora_fin, estado, creada_por, fecha_hora_creacion, nombre_contacto, telefono_contacto, email_contacto, notas, cancelada_por, motivo_cancelacion, fecha_hora_cancelacion, incidencia, <span style="color: #008000;"><u>usuario_id*</u></span>)<br>
+<p><strong>CITAS</strong> (<u>id</u>, fecha_hora_inicio, fecha_hora_fin, precio_total, estado, creada_por, fecha_hora_creacion, sexo_contacto, nombre_contacto, telefono_contacto, email_contacto, notas, cancelada_por, motivo_cancelacion, fecha_hora_cancelacion, incidencia, <span style="color: #008000;"><u>usuario_id*</u></span>)<br>
 <span style="margin-left: 20px; color: #008000;">Donde =&gt;</span><br>
 <span style="margin-left: 40px; color: #008000;">usuario_id es FK de USUARIOS(id) UC y D Set Null y ACEPTA NULOS (citas sin cliente registrado)</span><br>
 <span style="margin-left: 40px; color: #008000;">fecha_hora_inicio es de tipo DATETIME</span><br>
 <span style="margin-left: 40px; color: #008000;">fecha_hora_fin es de tipo DATETIME (CHECK fecha_hora_fin &gt; fecha_hora_inicio)</span><br>
+<span style="margin-left: 40px; color: #008000;">precio_total es de tipo DECIMAL(6,2) en euros (€) (NOT NULL, CHECK precio_total &gt;= 0; <mark style="background-color: #ffff00;">congelado al confirmar la cita como suma de los servicios seleccionados</mark>)</span><br>
 <span style="margin-left: 40px; color: #008000;">estado es un campo <mark style="background-color: #ffff00;">NUMERADO[‘activa’, ‘cancelada’]</mark></span><br>
 <span style="margin-left: 40px; color: #008000;">creada_por es un campo <mark style="background-color: #ffff00;">NUMERADO[‘cliente’, ‘administradora’]</mark></span><br>
 <span style="margin-left: 40px; color: #008000;">fecha_hora_creacion es de tipo DATETIME</span><br>
+<span style="margin-left: 40px; color: #008000;">sexo_contacto es un campo <mark style="background-color: #ffff00;">NUMERADO[‘hombre’, ‘mujer’]</mark> y ACEPTA NULOS (<mark style="background-color: #ffff00;">obligatorio en citas sin cliente registrado, usuario_id IS NULL; NULL cuando existe usuario_id</mark>)</span><br>
 <span style="margin-left: 40px; color: #008000;">nombre_contacto ACEPTA NULOS</span><br>
 <span style="margin-left: 40px; color: #008000;">telefono_contacto ACEPTA NULOS (normalizado a formato canónico E.164 aceptando 9 dígitos españoles con <code>+34</code> por defecto o prefijo internacional <code>+...</code>, sin restricción de unicidad en CITAS)</span><br>
 <span style="margin-left: 40px; color: #008000;">email_contacto ACEPTA NULOS</span><br>
@@ -78,7 +80,7 @@
 
 <p><strong>CONFIGURACIONES</strong> (<u>id</u>, minutos_antelacion_reserva, minutos_antelacion_cancelacion, dias_max_antelacion_reserva, mostrar_precio, instalacion_completada)<br>
 <span style="margin-left: 20px; color: #008000;">Donde =&gt;</span><br>
-<span style="margin-left: 40px; color: #008000;">Tabla de registro único (1 sola fila en el MVP de agenda única; valores por defecto centralizados en el archivo único de configuración general del proyecto)</span><br>
+<span style="margin-left: 40px; color: #008000;">Tabla de registro único (1 sola fila en el MVP de agenda única; valores por defecto y constantes como la zona horaria oficial <code>Europe/Madrid</code> centralizados en el archivo único de configuración general del proyecto)</span><br>
 <span style="margin-left: 40px; color: #008000;">minutos_antelacion_reserva es de tipo INT (CHECK minutos_antelacion_reserva &gt;= 0; <mark style="background-color: #ffff00;">por defecto 60; 0 = sin antelación; solo aplica a clientes</mark>)</span><br>
 <span style="margin-left: 40px; color: #008000;">minutos_antelacion_cancelacion es de tipo INT (CHECK minutos_antelacion_cancelacion &gt;= 0; <mark style="background-color: #ffff00;">por defecto 120; 0 = sin antelación; solo aplica a clientes</mark>)</span><br>
 <span style="margin-left: 40px; color: #008000;">dias_max_antelacion_reserva es de tipo INT (CHECK dias_max_antelacion_reserva BETWEEN 1 AND 365; <mark style="background-color: #ffff00;">por defecto 30; días naturales completos hasta las 23:59 de hoy + N; solo aplica a clientes</mark>)</span><br>

@@ -6,32 +6,36 @@ Aplicación web para la gestión y reserva de citas online de una peluquería un
 
 ---
 
-## 1. Fuente de la verdad (`.specify-usuario/`)
+## 1. Fuente de la verdad
 
 Documentos base redactados como referencia principal del proyecto:
 
 - **Descripción y reglas del proyecto:**
-  - `.specify-usuario/02-descripcion-proyecto/descripcion-proyecto.md`
-- **Modelo Entidad-Relación (ER) y esquema de datos:** `.specify-usuario/03-entidad-relacion/`
-  - `.specify-usuario/03-entidad-relacion/citaya_er.md`
-  - `.specify-usuario/03-entidad-relacion/citaya_er.mermaid`
-  - `.specify-usuario/03-entidad-relacion/citaya_er_logico.md`
-- **Endpoints y contratos de vistas/rutas:** `.specify-usuario/04-endponts/`
-  - `.specify-usuario/04-endponts/rutas_publicas.md`
-  - `.specify-usuario/04-endponts/rutas_privadas.md`
-- **Requisitos no funcionales, priorización MoSCoW y coherencia curricular:**
-  - `.specify-usuario/05-priorizacion-moscow/moscow.md`
+  - `.specify-usuario/01-descripcion-proyecto/descripcion-proyecto.md`
+- **Modelo Entidad-Relación (ER) y esquema de datos:** `.specify-usuario/02-entidad-relacion/`
+  - `.specify-usuario/02-entidad-relacion/citaya_er.md`
+  - `.specify-usuario/02-entidad-relacion/citaya_er.mermaid`
+  - `.specify-usuario/02-entidad-relacion/citaya_er_logico.md`
+- **Endpoints y contratos de vistas/rutas:** `.specify-usuario/03-endponts/`
+  - `.specify-usuario/03-endponts/rutas_publicas.md`
+  - `.specify-usuario/03-endponts/rutas_privadas.md`
 
 ---
 
-## 2. Flujo de trabajo con Spec-Kit
+## 2. Especificaciones (Spec-Kit)
 
-El proyecto se gestiona mediante **Spec-Kit** (ya inicializado en `.specify/`).
+Para la obtención de las especificaciones se utilizó **Spec-Kit** a partir de la fuente de la verdad (archivos del punto anterior), generando los archivos de constitución y de especificaciones:
 
-- **Guía de uso y flujo de trabajo de Spec-Kit:**
-  - `.agents/skills/peladonpe-speckit/SKILL.md`
-  - Orden de skills: `constitution` → `specify` → `clarify` → `plan` → `checklist` → `tasks` → `analyze` → `implement`
 - **Constitución del proyecto:**
   - `.specify/memory/constitution.md`
-- **Especificación funcional generada (MVP `001-mvp-citaya`):**
+- **Especificación funcional generada:**
   - `specs/001-mvp-citaya/spec.md`
+
+---
+
+## 3. Priorización MoSCoW y requisitos no funcionales
+
+Partiendo de las especificaciones del punto anterior, los requisitos se han ordenado y priorizado en el documento de priorización MoSCoW (ubicado en `.specify-usuario/`), en el que además se han incluido los requisitos no funcionales:
+
+- **Priorización MoSCoW, requisitos no funcionales y coherencia curricular:**
+  - `.specify-usuario/04-priorizacion-moscow/moscow.md`

@@ -58,7 +58,7 @@
 * **4.1. Pilares nucleares del MVP:**
   * **Cálculo inteligente de huecos continuos:** El cliente selecciona uno o varios servicios compatibles con su sexo (`hombre`, `mujer` o `ambos`) y el sistema suma sus duraciones para resaltar únicamente los tramos libres donde cabe la cita, permitiendo ajustar la hora de inicio en saltos de **1 minuto** dentro del hueco.
   * **Acceso privado por invitación y límite anti-boicot:** Sin registro público abierto; solo la administradora da de alta a clientes titulares (con email → activación por enlace `/activacion/{token}`, o ficha `sin_acceso` sin email) y **perfiles dependientes** (`tutor_id`, p. ej. hijos menores con pestañas en `/`). Cada persona individual puede tener **como máximo 1 cita activa vigente** en la agenda online (la administradora está exenta de este límite).
-  * **Control administrativo total y bloqueo discreto:** Panel completo (`/admin/*`) para gestionar citas (registradas o sin cuenta, con alta rápida modal opcional), horario semanal y excepciones (apertura/cierre protegidos frente a citas activas), servicios (borrado lógico), notas privadas en clientes/citas, **incidencias (`inasistencia` / `retraso`)** en `/admin/incidencias` y **bloqueo secreto** (`USUARIOS.bloqueado`) para impedir reservas online a clientes conflictivos sin revelarlo jamás.
+  * **Control administrativo total y bloqueo discreto:** Panel completo (`/admin/*`) para gestionar citas (registradas o sin cuenta con `sexo_contacto` obligatorio, `precio_total` congelado y alta rápida modal opcional), horario semanal y excepciones (apertura/cierre protegidos frente a citas activas), servicios (edición protegida por sexo aplicable y borrado lógico), notas privadas en clientes/citas, **incidencias (`inasistencia` / `retraso` en citas activas iniciadas) y citas `canceladas`** en `/admin/incidencias` y **bloqueo secreto** (`USUARIOS.bloqueado`) para impedir reservas online a clientes conflictivos sin revelarlo jamás.
   * **Márgenes configurables, recordatorios y RGPD:** Parámetros editables por la profesional en `/admin/configuracion` (**`60 min`** de antelación de reserva, **`120 min`** de cancelación, **`30 días`** de horizonte máximo y visibilidad opcional de precios aproximados), **reglas configurables de recordatorios** (`120 min` antes por defecto), **11 correos automáticos** de redacción fija consultables en solo lectura (`/admin/emails`), autogestión segura en `/mi-cuenta` con cambio diferido de email y cumplimiento RGPD/LOPDGDD (baja lógica con bloqueo legal de 4–5 años y anonimización como `"Usuario borrado"`).
 * **4.2. Alcance acotado para el MVP:**
   * **Incluido en el MVP:**
@@ -67,14 +67,14 @@
     * Autenticación exclusiva por email y contraseña con sesiones en base de datos (`HttpOnly`, `SameSite`), *Recuérdame* y revocación inmediata ante cambios de clave, correo o baja RGPD.
     * Reserva directa sin colas de aprobación manual y cancelación con motivo opcional (advertencia explícita previa si la cita no será cancelable por quedar dentro del margen).
     * Notificaciones **100 % por correo electrónico** (11 plantillas: 8 para clientes/tutores/citas sin cuenta y 3 avisos a la administradora).
-    * Seguimiento de incidencias (`inasistencia` / `retraso`) una vez iniciada la cita y baja RGPD con propagación en cascada a dependientes vinculados.
+    * Seguimiento de incidencias (`inasistencia` / `retraso` en citas activas ya iniciadas) y consulta de citas `canceladas` en `/admin/incidencias`, además de baja RGPD con propagación en cascada a dependientes vinculados y operación en zona horaria oficial del salón (`Europe/Madrid`).
   * **Fuera de alcance inicial (Evoluciones futuras):**
     * Registro público abierto (*sign up* con CAPTCHA) y colas de aprobación manual de altas o citas.
     * Integración con la API oficial de WhatsApp (notificaciones, acceso por teléfono y bot conversacional automatizado).
     * Múltiples agendas / soporte multiempleado (el MVP es estrictamente de agenda única).
     * Tiempos fraccionados activo/inactivo (intercalar clientes en secado/tinte) y orden forzado de ejecución entre servicios.
     * Reservas grupales encadenadas en una sola operación y reservas online para terceros adultos no vinculados como dependientes.
-    * Bloqueo temporal de huecos (*soft-lock* con TTL), salto horario mínimo configurable, edición de plantillas de correo en BD (`PLANTILLAS_EMAIL`) y filtros de incidencias por cancelaciones tardías.
+    * Bloqueo temporal de huecos (*soft-lock* con TTL), salto horario mínimo configurable, edición de plantillas de correo en BD (`PLANTILLAS_EMAIL`), desglose histórico de precio y duración por servicio en `CITAS_SERVICIOS` junto a facturación detallada, selección interactiva del huso horario durante la instalación inicial y filtros avanzados en `/admin/incidencias` por cancelaciones tardías o autoría de cancelación.
 
 ---
 

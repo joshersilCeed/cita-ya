@@ -42,7 +42,7 @@ Todas las páginas de administración (una vez completada la instalación inicia
 ### 1.A. Agenda semanal y navegación sin restricciones
 - Muestra una **agenda semanal** únicamente con los **tramos activos** de cada jornada (`HORARIOS_SEMANALES` + `EXCEPCIONES_AGENDA` de tipo `apertura` − `cierre`), análoga a la vista pública `/`.
 - **Sin límites temporales para la administradora:** no rige el horizonte máximo (`CONFIGURACIONES.dias_max_antelacion_reserva`) ni se impide navegar hacia **semanas pasadas**, permitiendo agendar con cualquier antelación y repasar citas anteriores.
-- **Tramos ocupados clicables:** a diferencia del cliente (que solo ve bloques grises opacos sin datos), la administradora puede hacer clic sobre cualquier cita (activa o pasada) para abrir su detalle en **`/admin/citas/{cita}`**.
+- **Tramos ocupados clicables (solo citas `activas`):** la agenda muestra únicamente las citas en `estado = 'activa'` (pasadas o futuras; nunca las citas con `estado = 'cancelada'`, cuyo hueco queda libre y que se consultan en `/admin/incidencias`). A diferencia del cliente (que solo ve bloques grises opacos sin datos), la administradora puede hacer clic sobre cualquier cita activa (pasada o futura) para abrir su detalle en **`/admin/citas/{cita}`**.
 - **Sin límite de cita activa ni antelación mínima:** no aplican `minutos_antelacion_reserva` ni el límite de una cita activa por cliente; la administradora puede agendar varias citas activas a nombre de un mismo cliente si lo precisa.
 - **Refresco de citas:** cada vez que se cambia de semana o se añade/quita un servicio, se solicitan al servidor las citas actualizadas de la semana visualizada para refrescar la agenda. El cálculo visual de huecos libres (en verde) y tramos seleccionables donde cabe `duracion_total` se realiza en el navegador.
 
@@ -74,9 +74,9 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 
 ### 1.C. Modal opcional de alta rápida tras crear una cita sin cliente registrado
 - Cuando se confirma una cita desde `/admin/citas/create` **sin cliente registrado** (con datos de contacto manuales en la cita), al regresar a `/admin/citas` (o tras la confirmación) se muestra una **ventana modal** preguntando a la administradora si desea **registrar a ese usuario en el sistema**:
-  - Precarga y permite editar: `nombre`, `teléfono`, `email`, **`sexo` (obligatorio**, precargado con el elegido), posible vinculación a un **tutor (`tutor_id`)** (solo clientes titulares con `rol = 'cliente'`, `tutor_id IS NULL` y `deleted_at IS NULL`, respetando un único nivel) y `notas`.
+  - Precarga y permite editar: `nombre`, `teléfono`, `email`, **`sexo` (obligatorio**, precargado desde `CITAS.sexo_contacto`), posible vinculación a un **tutor (`tutor_id`)** (solo clientes titulares con `rol = 'cliente'`, `tutor_id IS NULL` y `deleted_at IS NULL`, respetando un único nivel) y `notas`.
   - Valida unicidad de `email` y `telefono` (normalizado) únicamente entre usuarios no eliminados (`deleted_at IS NULL`).
-  - Si la administradora confirma: limpia los campos opcionales de contacto de la cita (`nombre_contacto`, `telefono_contacto`, `email_contacto` pasan a `NULL`), crea el nuevo registro en `USUARIOS` (enviando el correo de activación si es titular con email, o advirtiendo del estado `'sin_acceso'` si no tiene email o es dependiente) y asocia `CITAS.usuario_id` al nuevo usuario.
+  - Si la administradora confirma: limpia todos los campos de contacto sueltos de la cita (`sexo_contacto`, `nombre_contacto`, `telefono_contacto`, `email_contacto` pasan a `NULL`), crea el nuevo registro en `USUARIOS` (enviando el correo de activación si es titular con email, o advirtiendo del estado `'sin_acceso'` si no tiene email o es dependiente) y asocia `CITAS.usuario_id` al nuevo usuario.
 
 ---
 
@@ -89,8 +89,8 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
   - **Con cliente registrado:** incorpora el **mismo buscador de clientes** que `/admin/citas` (si llegó con cliente, muestra su único *badge* amplio y el buscador bloqueado hasta borrarlo con retroceso o `×`; al borrarlo, el buscador se reactiva mostrando la tabla jerárquica *tutor + dependientes* e incorporando únicamente el *badge* del cliente seleccionado).
     - **Validación de cambio de sexo:** si el nuevo cliente tiene el mismo `sexo`, siempre se permite. Si tiene un **`sexo` distinto**, el sistema comprueba los servicios asignados: **si todos tienen `sexo_aplicable = 'ambos'` (ninguno afectado), permite cambiar de cliente**; si **al menos un servicio resulta incompatible**, impide la selección (marcando los nodos incompatibles como no seleccionables en la tabla y mostrando aviso claro emplazando a volver a `/admin/citas`).
     - Al seleccionar un cliente válido, sus datos (`nombre`, `teléfono`, `email`, `sexo`, y si es dependiente su condición y el contacto del tutor que recibirá las notificaciones) se muestran en **modo solo lectura** (los datos del cliente solo se editan en `/admin/clientes`).
-  - **Sin cliente registrado:** si no hay cliente seleccionado, permite introducir manualmente los campos opcionales de contacto de la cita (`nombre_contacto`, `telefono_contacto` —validado y normalizado en formato canónico E.164 con `+34` por defecto o `+...`, sin restricción de unicidad en `CITAS`—, `email_contacto`).
-- **Resto de campos de la cita:** muestra todos los campos de `CITAS` (editables únicamente los que corresponda, como `notas` de la cita; no editables los automáticos como `creada_por = 'administradora'`).
+  - **Sin cliente registrado:** si no hay cliente seleccionado, registra obligatoriamente **`sexo_contacto`** (`hombre`/`mujer`, tomado del `sexo` seleccionado) y permite introducir manualmente los campos opcionales de contacto de la cita (`nombre_contacto`, `telefono_contacto` —validado y normalizado en formato canónico E.164 con `+34` por defecto o `+...`, sin restricción de unicidad en `CITAS`—, `email_contacto`).
+- **Resto de campos de la cita:** muestra todos los campos de `CITAS` (editables únicamente los que corresponda, como `notas` de la cita; no editables los automáticos como `creada_por = 'administradora'` y `precio_total` calculado en servidor y congelado al confirmar).
 - **Confirmación y conflicto de solapamiento (`409`):** la cita se inserta únicamente al pulsar **Confirmar** (disparando correos de confirmación y habilitando recordatorios al email del cliente, al email del tutor si es dependiente indicando para quién es la cita, o a `email_contacto` con aviso de ignorar si no concertó el servicio). Si otro usuario ocupó el hueco justo antes, muestra error amigable y vuelve a `/admin/citas` conservando precargados sexo, servicios y cliente para elegir otro tramo sin perder datos.
 
 ---
@@ -98,9 +98,9 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 ## Vista 1.2: `/admin/citas/{cita}` — Detalle, notas, incidencias y anulación de cita
 
 - **Acceso:** al pulsar sobre una cita (activa o pasada) desde `/admin/citas` o desde `/admin/incidencias` *(orientativamente puede recibir `?semana=YYYY-MM-DD` o `?origen=incidencias` para regresar exactamente al punto de partida)*.
-- **Campos visibles y editables:** muestra el detalle completo equivalente a `/admin/citas/create`, permitiendo editar **únicamente `notas` e `incidencia`**:
-  - **`incidencia`** (`'inasistencia'`, `'retraso'` o sin incidencia): solo es editable cuando el momento de inicio de la cita ya se ha superado (`fecha_hora_inicio <= NOW()`).
-  - **Sin edición de fecha/hora ni servicios:** no se permite modificar el horario ni los servicios de una cita ya concertada (para cambiar la hora, la administradora debe anularla y concertar una nueva).
+- **Campos visibles y editables:** muestra el detalle completo equivalente a `/admin/citas/create` (incluyendo su `precio_total` congelado al reservar y, si está cancelada, `cancelada_por`, `fecha_hora_cancelacion` y `motivo_cancelacion`), permitiendo editar **únicamente `notas` e `incidencia`**:
+  - **`incidencia`** (`'inasistencia'`, `'retraso'` o sin incidencia): solo es editable cuando la cita está en **`estado = 'activa'`** y su momento de inicio ya se ha alcanzado o superado (`estado = 'activa' AND fecha_hora_inicio <= NOW()`, nunca en citas `canceladas`).
+  - **Sin edición de fecha/hora, precio ni servicios:** no se permite modificar el horario, `precio_total` ni los servicios de una cita ya concertada (para cambiar la hora, la administradora debe anularla y concertar una nueva).
 - **Reglas de privacidad y visibilidad histórica:**
   - **Cita activa vigente (`estado = 'activa' AND fecha_hora_fin > NOW()`) de usuario con `deleted_at IS NOT NULL`:** muestra sus datos (`withTrashed()`) solo a la administradora hasta que finalice o se cancele, indicando *"Cuenta dada de baja"*, sin enlace editable a `/admin/clientes/{usuario}` y sin envío de recordatorios ni correos.
   - **Cita pasada/finalizada (`fecha_hora_fin <= NOW()`) o cancelada de usuario con `deleted_at IS NOT NULL`:** la cita sigue visible, pero los datos personales del cliente se sustituyen por **`"Usuario borrado"`** (cumplimiento estricto art. 32 LOPDGDD).
@@ -151,7 +151,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
   - **Solo lectura:** `id`, `rol`, `estado` (no modificable manualmente desde esta ficha), **`bloqueado`** (se gestiona mediante el botón *Bloquear/Desbloquear*), `fecha_hora_registro`, `fecha_hora_consentimiento` y, si es un cliente titular, el listado informativo de sus dependientes vinculados. Nunca se muestran `password` ni `remember_token`.
 - **Reglas de negocio al editar `email` y `sexo`:**
   - **Vaciar `email` (`email = NULL` en cualquier titular `pendiente_activacion` o `activo`, bloqueado o no):** permitido; pasa a `estado = 'sin_acceso'`, cierra sesiones activas en `SESIONES`, anula `remember_token = NULL`, elimina tokens pendientes y **conserva intactos `password`, `fecha_hora_consentimiento` y `bloqueado`**.
-  - **Añadir o cambiar `email` en un titular:** se registra inmediatamente en `USUARIOS.email`, cierra sesiones y tokens previos si existían, pasa (o permanece) en `estado = 'pendiente_activacion'` conservando `bloqueado`, genera token `activacion` (`72 h`) y envía enlace `/activacion/{token}` eligiendo automáticamente la **Plantilla n.º 2** (activación inicial + crear contraseña) si `password IS NULL`, o la **Plantilla n.º 11** (reactivación sin contraseña → `/login`) si `password IS NOT NULL`.
+  - **Añadir o cambiar `email` en un titular:** se registra inmediatamente en `USUARIOS.email`, cierra sesiones y tokens previos si existían, pasa (o permanece) en `estado = 'pendiente_activacion'` conservando `bloqueado`, genera token `activacion` (`72 h`) y envía enlace `/activacion/{token}` eligiendo automáticamente la **Plantilla n.º 2** (activación inicial + crear contraseña) si `password IS NULL`, o la **Plantilla n.º 3** (reactivación sin contraseña → `/login`) si `password IS NOT NULL`.
   - **Cambio de `sexo`:** si el cliente tiene alguna **cita activa vigente (`estado = 'activa' AND fecha_hora_fin > NOW()`)** con servicios incompatibles con el nuevo sexo (`sexo_aplicable != 'ambos'`), **se bloquea el cambio** avisando de qué citas activas deben cancelarse primero.
 - **Gestión de dependencia (`tutor_id`):**
   - **Independizar un dependiente:** al desvincular `tutor_id = NULL` y asignarle `email` y/o `telefono` propios, conserva íntegramente su historial de citas e incidencias y queda desligado de una eventual baja RGPD futura de su antiguo tutor; si se le añade `email`, pasa automáticamente de `'sin_acceso'` a `'pendiente_activacion'` enviándosele el correo con `/activacion/{token}` (Plantilla n.º 2 al tener `password IS NULL`).
@@ -209,7 +209,9 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 - **Validaciones:** 1) `nombre` obligatorio y **único únicamente entre servicios no eliminados (`deleted_at IS NULL`)**, insensible a mayúsculas/minúsculas y aplicando `trim`, 2) `sexo_aplicable` válido, 3) `duracion_minutos` entero positivo (`> 0`, granularidad fija de 1 minuto), 4) `precio` numérico `>= 0` (hasta 2 decimales). Feedback claro sin resetear el formulario. Botones: **Cancelar** y **Guardar**.
 
 ## Vista 5.2: `/admin/servicios/{servicio}` — Edición (y borrado) de servicio
-- Accesible solo para servicios no eliminados (`deleted_at IS NULL`, `404` en otro caso). Mismos campos y validaciones que en creación (excluyendo el propio servicio al validar la unicidad de `nombre`). Botones: **Cancelar**, **Guardar** y opcionalmente **Borrar** (con la misma confirmación y validación de citas activas pendientes).
+- Accesible solo para servicios no eliminados (`deleted_at IS NULL`, `404` en otro caso). Mismos campos y validaciones que en creación (excluyendo el propio servicio al validar la unicidad de `nombre`).
+- **Validaciones específicas en edición:** 1) si cambia `sexo_aplicable`, se **bloquea la operación** si existe al menos una cita activa vigente (`estado = 'activa' AND fecha_hora_fin > NOW()`) incompatible —evaluando `USUARIOS.sexo` en citas con cuenta y `CITAS.sexo_contacto` en citas sin cuenta—, detallando las citas afectadas sin mostrar otros avisos; 2) superada la validación de sexo, si se modifica `duracion_minutos` y/o `precio`, el sistema **informa y solicita confirmación previa** advirtiendo de que las citas ya concertadas conservarán su duración (`[fecha_hora_inicio, fecha_hora_fin]`) y su `precio_total` anteriores.
+- Botones: **Cancelar**, **Guardar** y opcionalmente **Borrar** (con la misma confirmación y validación de citas activas pendientes).
 
 ---
 
@@ -264,20 +266,20 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
   - `dias_max_antelacion_reserva` (solo clientes; por defecto `30` días naturales completos hasta las `23:59` de `hoy + N`).
   - `mostrar_precio` (booleano; por defecto `false`).
 - **Edición en la misma vista:** botón inferior **"Editar"** que habilita los campos y da paso a los botones **"Cancelar"** (descarta cambios y vuelve a solo lectura) y **"Guardar"** (valida, guarda y vuelve a solo lectura con confirmación).
-- **Restaurar valores por defecto:** botón que exige **confirmación previa mediante modal** detallando los valores por defecto (`60`, `120`, `30`, `false`), centralizados en el **único archivo de configuración general del proyecto** compartido por el *seeder* inicial, esta acción de restauración y el resto de constantes operativas del MVP (regla inicial de recordatorio `120 min`, vigencias de tokens `72 h` / `60 min`, mínimo de contraseña `8`, prefijo `+34` y granularidad `1 min`). **Esta acción nunca modifica `instalacion_completada`**.
+- **Restaurar valores por defecto:** botón que exige **confirmación previa mediante modal** detallando los valores por defecto (`60`, `120`, `30`, `false`), centralizados en el **único archivo de configuración general del proyecto** compartido por el *seeder* inicial, esta acción de restauración y el resto de constantes operativas del MVP (regla inicial de recordatorio `120 min`, vigencias de tokens `72 h` / `60 min`, mínimo de contraseña `8`, prefijo `+34`, granularidad `1 min` y **zona horaria oficial del salón `Europe/Madrid`** con cambio CET/CEST automático —no editable en esta vista—). **Esta acción nunca modifica `instalacion_completada`**.
 - **Validaciones:** `minutos_antelacion_reserva` y `minutos_antelacion_cancelacion` enteros `>= 0` (indicando claramente en la interfaz **`0 = sin antelación`** cuando se marque `0`); `dias_max_antelacion_reserva` entero entre `1` y `365` (máximo un año); `mostrar_precio` booleano. Feedback sin resetear el formulario. Los cambios **no afectan retroactivamente** a citas ya concertadas ni canceladas.
 
 ---
 
-## Vista 9: `/admin/incidencias` — Listado de incidencias en citas
+## Vista 9: `/admin/incidencias` — Listado de incidencias y citas canceladas
 
-- Vista de consulta en formato tabla (sin paginación ni `/create`) con todas las citas que tienen registrada una incidencia (`CITAS.incidencia IS NOT NULL`: `'inasistencia'` o `'retraso'`). Pulsar sobre una fila (o botón *Ver cita*) abre `/admin/citas/{cita}` *(orientativamente con `?origen=incidencias`)*.
-- **Columnas diferenciadas (compactables en pantallas pequeñas):** fecha y hora de la cita (`fecha_hora_inicio`), identificador del cliente (`id`), nombre del cliente, email del cliente, número de teléfono del cliente y tipo de incidencia (`inasistencia` / `retraso`).
+- Vista de consulta en formato tabla (sin paginación ni `/create`) con todas las citas que tienen registrada una incidencia (`CITAS.incidencia IS NOT NULL`: `'inasistencia'` o `'retraso'`) **y todas las citas con `CITAS.estado = 'cancelada'`** (diferenciadas visualmente con **estilo más tenue y etiqueta `Cancelada`**). Pulsar sobre una fila (o botón *Ver cita*) abre `/admin/citas/{cita}` *(orientativamente con `?origen=incidencias`, permitiendo consultar ahí los datos de anulación como `cancelada_por`, `fecha_hora_cancelacion` y `motivo_cancelacion`)*.
+- **Columnas diferenciadas (compactables en pantallas pequeñas):** fecha y hora de la cita (`fecha_hora_inicio`), identificador del cliente (`id`), nombre del cliente, email del cliente, número de teléfono del cliente y tipo (`inasistencia` / `retraso` / `cancelada`).
 - **Ordenación (ascendente y descendente con indicador visual):** por defecto por día y hora de la cita de **más actual (arriba) a más antigua (abajo)**. Siempre ordenable por **día/hora de la cita** y por los **campos únicos del cliente (`id`, `email` y `teléfono`)** (situando al final los registros vacíos, `"Sin cuenta"` o `"Usuario borrado"` cuando se ordena por columnas de cliente).
-- **Filtrado en navegador y contador dinámico:** filtrable por **tipo de incidencia** (`inasistencia` / `retraso`) y por **`id`, `email` y `teléfono`** del cliente. Siempre que haya un filtro activo, muestra claramente **cuántos registros cumplen dicho filtro** (p. ej. *"Inasistencias de fdahw@gmail.com: existen 7 registros"*).
+- **Filtrado en navegador y contador dinámico:** filtrable por **tipo** (`inasistencia` / `retraso` / `cancelada`) y por **`id`, `email` y `teléfono`** del cliente. Siempre que haya un filtro activo, muestra claramente **cuántos registros cumplen dicho filtro** (p. ej. *"Inasistencias de fdahw@gmail.com: existen 7 registros"*). *(Los filtros avanzados por autoría de cancelación `cancelada_por` o cancelaciones tardías quedan fuera del MVP).*
 - **Casos especiales:**
   - **Citas sin cliente registrado (`usuario_id IS NULL`):** columna ID = `"Sin cuenta"` y resto de campos de cliente rellenados con los datos opcionales de la cita (`nombre_contacto`, `email_contacto`, `telefono_contacto`).
-  - **Citas de clientes dados de baja (`USUARIOS.deleted_at IS NOT NULL`):** la cita con incidencia **sí sigue apareciendo** (y computa al filtrar por tipo de incidencia), pero los campos de cliente muestran **`"Usuario borrado"`** ocultando sus datos personales (art. 32 LOPDGDD) y **no se puede filtrar por cliente borrado** (quedan excluidos de cualquier filtro por cliente al poder pertenecer a personas distintas).
+  - **Citas de clientes dados de baja (`USUARIOS.deleted_at IS NOT NULL`):** la cita con incidencia o cancelada **sí sigue apareciendo** (y computa al filtrar por tipo), pero los campos de cliente muestran **`"Usuario borrado"`** ocultando sus datos personales (art. 32 LOPDGDD) y **no se puede filtrar por cliente borrado** (quedan excluidos de cualquier filtro por cliente al poder pertenecer a personas distintas).
 
 ---
 
@@ -287,7 +289,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 - **Sin perfiles dependientes ni baja RGPD:** la administradora nunca puede tener perfiles dependientes vinculados ni darse de baja desde la web (no existe ningún botón de *"Darme de baja"* en la zona administrativa).
 - **Campos mostrados:**
   - **Editables (`PUT /admin/mi-cuenta`):** `nombre` (obligatorio), `email` (obligatorio, **nunca vaciable**, único entre `deleted_at IS NULL`), `telefono` (opcional, normalizado a E.164 aceptando 9 dígitos españoles con `+34` por defecto o prefijo internacional `+...`, único entre `deleted_at IS NULL`), `sexo` (`hombre`/`mujer`, obligatorio) y `notas` (opcional).
-    - **Cambio de `email` diferido hasta verificación:** si la administradora modifica su `email`, el formulario exige **reintroducir su contraseña actual**. **`USUARIOS.email` y `estado = 'activo'` no se modifican todavía** (evitando cualquier autolockeo o pérdida de recuperación de contraseña ante una errata): se crea el token `TOKENS_ACCESO` (`tipo = 'cambio_email'`, `nuevo_email`, vigencia `60 min` desde configuración general) y se envía la **Plantilla n.º 11** al nuevo correo con el enlace `/cuenta/cambio-email/{token}` (accesible con o sin sesión abierta). Mientras exista un token `cambio_email` vigente sin confirmar, la vista muestra un **aviso informativo** indicando qué `nuevo_email` está pendiente de validación.
+    - **Cambio de `email` diferido hasta verificación:** si la administradora modifica su `email`, el formulario exige **reintroducir su contraseña actual**. **`USUARIOS.email` y `estado = 'activo'` no se modifican todavía** (evitando cualquier autolockeo o pérdida de recuperación de contraseña ante una errata): se crea el token `TOKENS_ACCESO` (`tipo = 'cambio_email'`, `nuevo_email`, vigencia `60 min` desde configuración general) y se envía la **Plantilla n.º 3** al nuevo correo con el enlace `/cuenta/cambio-email/{token}` (accesible con o sin sesión abierta). Mientras exista un token `cambio_email` vigente sin confirmar, la vista muestra un **aviso informativo** indicando qué `nuevo_email` está pendiente de validación.
   - **Cambio de contraseña (`PUT /admin/mi-cuenta/password`):** bloque separado que solicita `password_actual`, `password` (mínimo 8 caracteres y distinta de la actual) y `password_confirmation`; actualiza el hash, anula `remember_token` y cierra el resto de sesiones activas manteniendo la actual.
   - **Solo lectura:** `id`, `rol`, `estado` y `fecha_hora_registro`. Nunca se muestran `password` hasheado ni `remember_token`, ni se permite editar `rol`, `estado`, `bloqueado`, `tutor_id` o `deleted_at`.
 
@@ -405,7 +407,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 
 ### 23. `GET /admin/incidencias`
 - **Acceso:** Administradora autenticada.
-- **Respuesta:** Renderiza la **Vista 9** con todas las `CITAS` donde `incidencia IS NOT NULL` ordenadas por `fecha_hora_inicio DESC`, aplicando `"Usuario borrado"` (ocultando datos personales y marcando el registro como no filtrable por cliente) cuando `USUARIOS.deleted_at IS NOT NULL`, y `"Sin cuenta"` + datos de contacto de la cita cuando `usuario_id IS NULL`.
+- **Respuesta:** Renderiza la **Vista 9** con todas las `CITAS` donde `incidencia IS NOT NULL` **o `estado = 'cancelada'`** ordenadas por `fecha_hora_inicio DESC` (diferenciando las canceladas con estilo más tenue y etiqueta `Cancelada`), aplicando `"Usuario borrado"` (ocultando datos personales y marcando el registro como no filtrable por cliente) cuando `USUARIOS.deleted_at IS NOT NULL`, y `"Sin cuenta"` + datos de contacto de la cita cuando `usuario_id IS NULL`.
 
 ### 24. `GET /admin/mi-cuenta`
 - **Acceso:** Administradora autenticada (`CONFIGURACIONES.instalacion_completada = true`).
@@ -431,7 +433,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
   1. Ignora/impide cualquier modificación de `rol`, `estado`, `bloqueado`, `tutor_id`, `deleted_at` o `fecha_hora_registro`.
   2. Normaliza `telefono` a E.164 (`+34` por defecto o `+...`) y valida unicidad de `telefono` y `email` entre `deleted_at IS NULL` (excluyéndose a sí misma).
   3. Actualiza `nombre`, `telefono`, `sexo` y `notas`.
-  4. **Si `email` difiere del actual:** valida `password_actual`; **no modifica aún `USUARIOS.email` ni `estado = 'activo'`**; elimina tokens previos `tipo = 'cambio_email'` de la administradora, genera token `TOKENS_ACCESO` (`tipo = 'cambio_email'`, `nuevo_email`, vigencia `60 min` desde configuración general) y envía la **Plantilla n.º 11** a `nuevo_email` con el enlace `/cuenta/cambio-email/{token}`.
+  4. **Si `email` difiere del actual:** valida `password_actual`; **no modifica aún `USUARIOS.email` ni `estado = 'activo'`**; elimina tokens previos `tipo = 'cambio_email'` de la administradora, genera token `TOKENS_ACCESO` (`tipo = 'cambio_email'`, `nuevo_email`, vigencia `60 min` desde configuración general) y envía la **Plantilla n.º 3** a `nuevo_email` con el enlace `/cuenta/cambio-email/{token}`.
 
 #### 27. `PUT /admin/mi-cuenta/password`
 - **Acceso:** Administradora autenticada (`instalacion_completada = true`, form / JSON, CSRF).
@@ -445,7 +447,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 #### 28. `GET /admin/agenda/citas-semana`
 - **Acceso:** Administradora autenticada (AJAX / JSON).
 - **Parámetros de entrada (query):** `fecha_inicio` (`YYYY-MM-DD`, lunes de la semana solicitada; sin restricciones de pasado ni de horizonte máximo).
-- **Respuesta (`200 OK`):** lista de citas de esa semana (activas y pasadas relevantes para la agenda) con `{ id, fecha_hora_inicio, fecha_hora_fin, estado, cliente_resumen, servicios, incidencia }`, aplicando anonimización (`"Usuario borrado"`) en citas pasadas de usuarios con `deleted_at IS NOT NULL` y permitiendo clicar cada cita para abrir `/admin/citas/{id}`.
+- **Respuesta (`200 OK`):** lista de citas en **`estado = 'activa'`** de esa semana (pasadas o futuras; excluyendo las `canceladas`, que se consultan en `/admin/incidencias`) con `{ id, fecha_hora_inicio, fecha_hora_fin, precio_total, estado, cliente_resumen, servicios, incidencia }`, aplicando anonimización (`"Usuario borrado"`) en citas pasadas de usuarios con `deleted_at IS NOT NULL` y permitiendo clicar cada cita para abrir `/admin/citas/{id}`.
 
 #### 29. `POST /admin/citas`
 - **Acceso:** Administradora autenticada (form / JSON, CSRF).
@@ -453,16 +455,16 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
   - `servicios[]`: array de IDs de `SERVICIOS` (mínimo 1).
   - `fecha_hora_inicio` (`DATETIME`), `sexo` (`'hombre'`|`'mujer'`).
   - `usuario_id` (opcional; cliente titular o dependiente con `deleted_at IS NULL`).
-  - Si `usuario_id` es nulo: `nombre_contacto`, `telefono_contacto` (normalizado en formato canónico E.164, sin restricción de unicidad en `CITAS`), `email_contacto` (opcionales).
+  - Si `usuario_id` es nulo: `sexo_contacto` (obligatorio, `'hombre'`|`'mujer'`), `nombre_contacto`, `telefono_contacto` (normalizado en formato canónico E.164, sin restricción de unicidad en `CITAS`), `email_contacto` (opcionales).
   - `notas` (opcional).
 - **Validaciones estrictas en servidor (dentro de transacción, sin límites de antelación ni de cita única):**
-  1. Todos los `servicios` existen, tienen `deleted_at IS NULL` y su `sexo_aplicable` es compatible con el `sexo` de `usuario_id` (si se aporta) o con el `sexo` indicado; recalcula `duracion_total` y `fecha_hora_fin` en servidor.
-  2. Si se aporta `usuario_id`, verificar que existe con `rol = 'cliente'` y `deleted_at IS NULL` (nunca clientes borrados).
-  3. Precisión en minutos enteros (granularidad fija de 1 minuto, sin segundos).
+  1. Todos los `servicios` existen, tienen `deleted_at IS NULL` y su `sexo_aplicable` es compatible con el `sexo` de `usuario_id` (si se aporta) o con `sexo_contacto` (si `usuario_id` es nulo); recalcula `duracion_total`, `fecha_hora_fin` y **`precio_total`** en servidor.
+  2. Si se aporta `usuario_id`, verificar que existe con `rol = 'cliente'` y `deleted_at IS NULL` (nunca clientes borrados) y forzar `sexo_contacto = NULL`.
+  3. Precisión en minutos enteros (granularidad fija de 1 minuto, sin segundos) y validaciones temporales en la zona horaria oficial del salón (`Europe/Madrid`).
   4. `[fecha_hora_inicio, fecha_hora_fin]` encaja íntegramente dentro de un tramo activo efectivo (`HORARIOS_SEMANALES` + `EXCEPCIONES_AGENDA` `apertura` − `cierre`).
   5. Ausencia de solapamiento con cualquier otra cita en `estado = 'activa'` (`fecha_hora_inicio < nueva_fin AND fecha_hora_fin > nueva_inicio`).
 - **Acciones si es válido (`201 Created` / `302 Found`):**
-  - Inserta en `CITAS` (`estado = 'activa'`, `creada_por = 'administradora'`, `fecha_hora_creacion = NOW()`) y en `CITAS_SERVICIOS`.
+  - Inserta en `CITAS` (`estado = 'activa'`, `creada_por = 'administradora'`, `fecha_hora_creacion = NOW()`, `precio_total`, y `sexo_contacto` si `usuario_id IS NULL`) y en `CITAS_SERVICIOS`.
   - Dispara el correo de confirmación (y habilita recordatorios automáticos) al destinatario aplicable: email del cliente, email del tutor si es dependiente (indicando para quién es la cita), o `email_contacto` si la cita no tiene cliente registrado.
   - Si se creó **sin `usuario_id`**, devuelve en sesión *flash* (o JSON) los datos de contacto y `cita_id` para abrir en `/admin/citas` la modal opcional de alta rápida de usuario.
 - **Errores:** ante conflicto de solapamiento (`409 Conflict` / redirección con flash de error), vuelve a `/admin/citas` conservando precargados `sexo`, `servicios[]` y `usuario_id`.
@@ -474,15 +476,15 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
   1. Verificar que `$cita->usuario_id === null`.
   2. Aplicar exactamente las mismas validaciones que en `POST /admin/clientes` (`sexo` obligatorio, `email` y `telefono` normalizado únicos entre `deleted_at IS NULL`, `tutor_id` válido de 1 solo nivel).
   3. Crear el nuevo `USUARIO` (generando token de activación y enviando email si es titular con email, o en estado `'sin_acceso'` si es dependiente o no tiene email).
-  4. Actualizar `$cita`: asociar `usuario_id = nuevo_usuario.id` y poner a `NULL` `nombre_contacto`, `telefono_contacto` y `email_contacto`.
+  4. Actualizar `$cita`: asociar `usuario_id = nuevo_usuario.id` y poner a `NULL` `sexo_contacto`, `nombre_contacto`, `telefono_contacto` y `email_contacto`.
   5. Si el nuevo usuario (o su tutor, si se vinculó como dependiente) dispone de `email` y dicho correo **no recibió ya** la confirmación al crearse la cita (p. ej. porque originalmente no se había introducido `email_contacto` o era distinto), enviar también el correo de **confirmación de la cita programada** (quedando además cubierta por los recordatorios automáticos).
 
 #### 31. `PUT /admin/citas/{cita}`
 - **Acceso:** Administradora autenticada (form / JSON, CSRF).
 - **Parámetros de entrada:** `notas` (string opcional), `incidencia` (`'inasistencia'` | `'retraso'` | `NULL`).
 - **Validaciones estrictas en servidor:**
-  1. Ignora/impide cualquier modificación de `fecha_hora_inicio`, `fecha_hora_fin`, `usuario_id` o `servicios`.
-  2. Si `incidencia` no es nula (o se modifica), verificar que **`$cita->fecha_hora_inicio <= NOW()`** (rechazando con `422` si la cita aún no ha comenzado).
+  1. Ignora/impide cualquier modificación de `fecha_hora_inicio`, `fecha_hora_fin`, `precio_total`, `usuario_id` o `servicios`.
+  2. Si `incidencia` no es nula (o se modifica), verificar que **`$cita->estado === 'activa'` y `$cita->fecha_hora_inicio <= NOW()`** (rechazando con `422` si la cita está cancelada o aún no ha comenzado).
 - **Acciones (`200 OK` / `302 Found`):** actualiza `notas` e `incidencia` y regresa al origen (`/admin/citas` o `/admin/incidencias`).
 
 #### 32. `POST /admin/citas/{cita}/cancelar`
@@ -521,7 +523,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
      - Para independizar un dependiente (`tutor_id = NULL`): permite asignar `email` y/o `telefono` propios.
   5. **Reglas de edición/vaciado de `email` en titulares (`tutor_id IS NULL`):**
      - **Vaciar `email` (`email = NULL`):** cierra todas sus sesiones en `SESIONES`, anula `remember_token = NULL`, elimina sus tokens pendientes en `TOKENS_ACCESO`, actualiza `estado = 'sin_acceso'` y **conserva intactos `password`, `fecha_hora_consentimiento` y `bloqueado`**.
-     - **Añadir o cambiar `email` por otro distinto:** guarda inmediatamente el nuevo `email` en `USUARIOS.email`, cierra todas sus sesiones en `SESIONES`, anula `remember_token = NULL`, elimina tokens previos en `TOKENS_ACCESO`, actualiza `estado = 'pendiente_activacion'` (conservando `bloqueado`), genera un nuevo token (`tipo = 'activacion'`, vigencia `72 h` desde configuración general) y envía enlace `/activacion/{token}` seleccionando **Plantilla n.º 2** (activación inicial) si `password IS NULL` o **Plantilla n.º 11** (reactivación sin contraseña) si `password IS NOT NULL`.
+     - **Añadir o cambiar `email` por otro distinto:** guarda inmediatamente el nuevo `email` en `USUARIOS.email`, cierra todas sus sesiones en `SESIONES`, anula `remember_token = NULL`, elimina tokens previos en `TOKENS_ACCESO`, actualiza `estado = 'pendiente_activacion'` (conservando `bloqueado`), genera un nuevo token (`tipo = 'activacion'`, vigencia `72 h` desde configuración general) y envía enlace `/activacion/{token}` seleccionando **Plantilla n.º 2** (activación inicial) si `password IS NULL` o **Plantilla n.º 3** (reactivación sin contraseña) si `password IS NOT NULL`.
 - **Acciones (`200 OK` / `302 Found`):** guarda los cambios y redirige a `/admin/clientes`.
 
 #### 35. `PATCH /admin/clientes/{usuario}/bloqueo`
@@ -581,8 +583,11 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 
 #### 43. `PUT /admin/servicios/{servicio}`
 - **Acceso:** Administradora autenticada (form / JSON, CSRF; solo `deleted_at IS NULL`).
-- **Validaciones:** mismas que en creación, excluyendo `$servicio->id` al validar la unicidad de `nombre` entre servicios no eliminados.
-- **Acciones (`200 OK` / `302 Found`):** actualiza el servicio (sin alterar las fechas/horas de citas ya concertadas).
+- **Validaciones:**
+  1. Mismas que en creación, excluyendo `$servicio->id` al validar la unicidad de `nombre` entre servicios no eliminados.
+  2. **Si cambia `sexo_aplicable`:** comprobar que no existe ninguna cita activa vigente (`estado = 'activa' AND fecha_hora_fin > NOW()`) vinculada a `$servicio` cuyo sexo destinatario (`USUARIOS.sexo` si `usuario_id IS NOT NULL`, o `CITAS.sexo_contacto` si `usuario_id IS NULL`) resulte incompatible con el nuevo `sexo_aplicable`; si existe alguna, rechazar con `422` detallando qué citas deben anularse antes (sin mostrar avisos adicionales).
+  3. **Si supera la validación de sexo y modifica `duracion_minutos` y/o `precio`:** requerir confirmación explícita de la administradora tras informarle de que las citas ya concertadas conservarán su duración (`[fecha_hora_inicio, fecha_hora_fin]`) y su `precio_total` anteriores.
+- **Acciones (`200 OK` / `302 Found`):** actualiza el servicio (sin alterar las fechas/horas ni el `precio_total` de citas ya concertadas).
 
 #### 44. `DELETE /admin/servicios/{servicio}`
 - **Acceso:** Administradora autenticada (form / JSON, CSRF; solo `deleted_at IS NULL`).
@@ -628,13 +633,15 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 
 #### 50. `POST /admin/configuracion/restaurar`
 - **Acceso:** Administradora autenticada (form / JSON, CSRF).
-- **Acciones (`200 OK` / `302 Found`):** lee los valores por defecto centralizados en el archivo de configuración general único del proyecto (`minutos_antelacion_reserva = 60`, `minutos_antelacion_cancelacion = 120`, `dias_max_antelacion_reserva = 30`, `mostrar_precio = false`, compartido con el *seeder* inicial y el resto de constantes operativas del MVP), actualiza únicamente esos 4 campos del registro único de `CONFIGURACIONES` (**sin modificar jamás `instalacion_completada`**) y devuelve a `/admin/configuracion` en modo solo lectura con mensaje de confirmación.
+- **Acciones (`200 OK` / `302 Found`):** lee los valores por defecto centralizados en el archivo de configuración general único del proyecto (`minutos_antelacion_reserva = 60`, `minutos_antelacion_cancelacion = 120`, `dias_max_antelacion_reserva = 30`, `mostrar_precio = false`, compartido con el *seeder* inicial y el resto de constantes operativas del MVP —incluida la zona horaria oficial del salón `Europe/Madrid`—), actualiza únicamente esos 4 campos del registro único de `CONFIGURACIONES` (**sin modificar jamás `instalacion_completada`**) y devuelve a `/admin/configuracion` en modo solo lectura con mensaje de confirmación.
 
 ---
 
 # PARTE III — EVOLUCIONES FUTURAS (FUERA DEL MVP)
 
 - **Edición configurable de emails automáticos en base de datos (`PLANTILLAS_EMAIL`):** En este MVP la sección `/admin/emails` opera en modo solo lectura alimentada directamente desde las plantillas Blade y archivos de traducciones (evitando complejidad de motores de *placeholders* y bloques condicionales en BD). Como mejora futura, se contempla migrar el catálogo a una tabla `PLANTILLAS_EMAIL` editable por la administradora con validación estricta de variables permitidas.
-- **Ampliación de `/admin/incidencias` con filtros por cancelaciones:** En el MVP únicamente se filtra por `inasistencia` y `retraso`. En versiones futuras se contempla incorporar filtros por cancelaciones (autoría de cancelación y cancelaciones tardías con margen configurable).
+- **Ampliación de `/admin/incidencias` con filtros avanzados por cancelaciones:** En el MVP `/admin/incidencias` muestra y permite filtrar por `inasistencia`, `retraso` y `cancelada`. En versiones futuras se contempla incorporar filtros avanzados por autoría de cancelación (`cancelada_por`) y por cancelaciones tardías con margen configurable.
+- **Desglose histórico de precio y duración por servicio en `CITAS_SERVICIOS` y facturación detallada:** En el MVP cada cita congela su duración total en `[fecha_hora_inicio, fecha_hora_fin]` y su importe en `CITAS.precio_total`. Guardar copias de precio y duración por línea en `CITAS_SERVICIOS` para emitir facturas detalladas queda reservado para futuras versiones.
+- **Selección interactiva del huso horario durante la instalación inicial:** En el MVP la zona horaria oficial del salón (`Europe/Madrid`) reside en el archivo centralizado de configuración general; permitir elegirla durante la instalación inicial (bloqueada tras completarse) para despliegues en otras localizaciones queda reservado como evolución futura.
 - **Salto horario mínimo configurable (`salto_horario_minutos`):** Fijado en 1 minuto en este MVP; reservado para futuras versiones junto con la gestión de su problemática de validaciones de múltiplos e inconsistencia retroactiva sobre servicios ya creados (detallada en `rutas_publicas.md`).
 - **Integración con WhatsApp, múltiples agendas y tiempos partidos de servicios:** Envío de notificaciones/recordatorios y bot conversacional por WhatsApp (aprovechando la unicidad y normalización ya prevista en `USUARIOS.telefono`), soporte multiempleado con agendas paralelas, y desglose de tiempos activos/inactivos u orden de ejecución de servicios.
