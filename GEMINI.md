@@ -1,0 +1,41 @@
+# CitaYa — Guía de Contexto Rápido
+
+Aplicación web para la gestión y reserva de citas online de una peluquería unipersonal (**CitaYa** / Peluquería Davinia).
+
+> **Instrucción para el agente:** No escanees todo el repositorio para entender los requisitos o la arquitectura. Consulta directamente los archivos listados a continuación según la información que necesites.
+
+---
+
+## 1. Fuente de la verdad
+
+Documentos base redactados como referencia principal del proyecto:
+
+- **Descripción y reglas del proyecto:**
+  - `.specify-usuario/01-descripcion-proyecto/descripcion-proyecto.md`
+- **Modelo Entidad-Relación (ER) y esquema de datos:** `.specify-usuario/02-entidad-relacion/`
+  - `.specify-usuario/02-entidad-relacion/citaya_er.md`
+  - `.specify-usuario/02-entidad-relacion/citaya_er.mermaid`
+  - `.specify-usuario/02-entidad-relacion/citaya_er_logico.md`
+- **Endpoints y contratos de vistas/rutas:** `.specify-usuario/03-endponts/`
+  - `.specify-usuario/03-endponts/rutas_publicas.md`
+  - `.specify-usuario/03-endponts/rutas_privadas.md`
+
+---
+
+## 2. Especificaciones (Spec-Kit)
+
+Para la obtención de las especificaciones se utilizó **Spec-Kit** a partir de la fuente de la verdad (archivos del punto anterior), generando los archivos de constitución y de especificaciones:
+
+- **Constitución del proyecto:**
+  - `.specify/memory/constitution.md`
+- **Especificación funcional generada:**
+  - `specs/001-mvp-citaya/spec.md`
+
+---
+
+## 3. Priorización MoSCoW y requisitos no funcionales
+
+Partiendo de las especificaciones del punto anterior, los requisitos se han ordenado y priorizado en el documento de priorización MoSCoW (ubicado en `.specify-usuario/`), en el que además se han incluido los requisitos no funcionales:
+
+- **Priorización MoSCoW, requisitos no funcionales y coherencia curricular:**
+  - `.specify-usuario/04-priorizacion-moscow/moscow.md`

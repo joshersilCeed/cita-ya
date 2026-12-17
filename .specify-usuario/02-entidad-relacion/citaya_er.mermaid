@@ -110,6 +110,8 @@ flowchart TD
     c_crea([creada_por])
     c_fcrea([fecha_hora_creacion])
     c_dur(["(duracion_total)"])
+    c_pre([precio_total])
+    c_scon([sexo_contacto])
     c_ncon([nombre_contacto])
     c_tcon([telefono_contacto])
     c_econ([email_contacto])
@@ -126,7 +128,9 @@ flowchart TD
     CITA --- c_crea
     CITA --- c_fcrea
     CITA --- c_dur
+    CITA --- c_pre
     %% Atributos opcionales de CITA
+    CITA -.- c_scon
     CITA -.- c_ncon
     CITA -.- c_tcon
     CITA -.- c_econ
