@@ -4,11 +4,11 @@
 >
 > **Relación con la fuente de la verdad:** Este documento **no sustituye ni modifica** las especificaciones del proyecto; actúa como **delimitador secuencial de alcance** sobre la única fuente de la verdad:
 >
-> - Descripción funcional: [`.specify-usuario/01-descripcion-proyecto/descripcion-proyecto.md`](../01-descripcion-proyecto/descripcion-proyecto.md)
-> - Modelo de datos lógico: [`.specify-usuario/02-entidad-relacion/citaya_er_logico.md`](../02-entidad-relacion/citaya_er_logico.md)
-> - Contratos de rutas privadas: [`.specify-usuario/03-endponts/rutas_privadas.md`](../03-endponts/rutas_privadas.md)
-> - Contratos de rutas públicas: [`.specify-usuario/03-endponts/rutas_publicas.md`](../03-endponts/rutas_publicas.md)
-> - Priorización MoSCoW y RNF: [`.specify-usuario/04-priorizacion-moscow/moscow.md`](../04-priorizacion-moscow/moscow.md)
+> - Descripción funcional: [`especificaciones-usuario/01-descripcion-proyecto/descripcion-proyecto.md`](../01-descripcion-proyecto/descripcion-proyecto.md)
+> - Modelo de datos lógico: [`especificaciones-usuario/02-entidad-relacion/citaya_er_logico.md`](../02-entidad-relacion/citaya_er_logico.md)
+> - Contratos de rutas privadas: [`especificaciones-usuario/03-endponts/rutas_privadas.md`](../03-endponts/rutas_privadas.md)
+> - Contratos de rutas públicas: [`especificaciones-usuario/03-endponts/rutas_publicas.md`](../03-endponts/rutas_publicas.md)
+> - Priorización MoSCoW y RNF: [`especificaciones-usuario/04-priorizacion-moscow/moscow.md`](../04-priorizacion-moscow/moscow.md)
 > - Constitución del proyecto: [`.specify/memory/constitution.md`](../../.specify/memory/constitution.md)
 > - Especificación funcional general: [`specs/001-mvp-citaya/spec.md`](../../specs/001-mvp-citaya/spec.md)
 
