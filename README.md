@@ -42,11 +42,13 @@ Partiendo de las especificaciones del punto anterior, los requisitos se han orde
 
 ---
 
-## 4. Estrategia de implementación y flujo de trabajo
+## 4. Planificación por sprints y estrategia de implementación
 
-A partir de la especificación general ([`specs/001-mvp-citaya/spec.md`](specs/001-mvp-citaya/spec.md)) y siguiendo el orden de prioridad definido en el análisis MoSCoW ([`.specify-usuario/04-priorizacion-moscow/moscow.md`](.specify-usuario/04-priorizacion-moscow/moscow.md)), la implementación se abordará de forma progresiva mediante **sprints**:
+A partir de la especificación general ([`specs/001-mvp-citaya/spec.md`](specs/001-mvp-citaya/spec.md)) y siguiendo el orden de prioridad definido en el análisis MoSCoW ([`.specify-usuario/04-priorizacion-moscow/moscow.md`](.specify-usuario/04-priorizacion-moscow/moscow.md)), la implementación se aborda de forma **estrictamente secuencial por sprints** —no se inicia un sprint hasta que el anterior está implementado, probado y fusionado en `main`—:
 
-- **Sprints como especificaciones parciales:** cada sprint delimitará un subconjunto abarcable en un plazo razonable —de mayor a menor prioridad, comenzando por la base técnica y funcional necesaria— referenciando directamente los requisitos e historias de usuario de `spec.md` y `moscow.md` para evitar duplicidades y mantener una única fuente de la verdad.
+- **Organización por URLs y prioridad MoSCoW:** cada sprint delimita un subconjunto abarcable organizado por **URLs navegables** según sus dependencias funcionales y el orden **MoSCoW** (`M` → `S` → `C`, comenzando por la parte administrativa en cada bloque), referenciando directamente los requisitos e historias de usuario de `spec.md`, `moscow.md` y los contratos de rutas para evitar duplicidades y mantener una única fuente de la verdad.
+- **Diseño visual progresivo:** durante los sprints funcionales (`02`–`21`) se aplica un diseño _responsive Mobile-First_ con tonos neutros, reservando la maquetación visual definitiva (en herramienta tipo Figma o equivalente) para el sprint final (`22-diseno-visual`).
 - **Metodología de desarrollo:** enfoque híbrido que combina **desarrollo manual asistido por IA** (para la arquitectura base, la lógica principal y los patrones de referencia) con **SDD (Spec-Driven Development) supervisado** en módulos repetitivos que sigan patrones ya consolidados, guiando y revisando siempre las decisiones de la IA sin delegar el control del proyecto.
-- **Gestión de ramas en Git:** cada sprint se desarrollará en una rama independiente que se fusionará directamente en `main` (preferentemente mediante `git merge --no-ff` para conservar la trazabilidad de cada entrega). Al tratarse de un proyecto individual, no se utiliza el flujo de _Pull Requests_ para evitar trabajo innecesario.
-- **Rama actual:** `01-especificaciones-generales` _(el desglose y seguimiento de sprints se incorporará en este documento una vez definidos)_.
+- **Gestión de ramas y seguimiento en Git:** cada sprint se desarrolla en una rama independiente que se fusiona directamente en `main` mediante `git merge --no-ff` para conservar la trazabilidad de cada entrega (sin flujo de _Pull Requests_ al tratarse de un proyecto individual). La rama `main` refleja en todo momento el estado consolidado del último sprint implementado y probado; las ramas del repositorio **no se borran**, permitiendo observar la evolución secuencial del proyecto y acceder en cualquier momento a una rama en proceso que aún no haya sido fusionada en `main`.
+- **Planificación secuencial, mapa maestro y alcance de cada sprint:**
+  - [`.specify-usuario/05-sprints/sprints.md`](.specify-usuario/05-sprints/sprints.md)

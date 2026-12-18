@@ -39,3 +39,12 @@ Partiendo de las especificaciones del punto anterior, los requisitos se han orde
 
 - **Priorización MoSCoW, requisitos no funcionales y coherencia curricular:**
   - `.specify-usuario/04-priorizacion-moscow/moscow.md`
+
+---
+
+## 4. Planificación por sprints
+
+La implementación del proyecto se aborda de forma **estrictamente secuencial por sprints** —no se inicia un sprint hasta que el anterior está implementado, probado y fusionado en `main` (en su propia rama mediante `git merge --no-ff`)—, organizados por **URLs navegables** según dependencias funcionales y prioridad MoSCoW (`M` → `S` → `C`, comenzando por la parte administrativa en cada bloque). Por ello, al trabajar en cualquier sprint, el agente debe **inspeccionar el código ya consolidado** de sprints previos para reutilizarlo y evitar duplicar lógica o alterar la funcionalidad ya implementada. Durante los sprints funcionales (`02`–`21`) se aplica un diseño *responsive Mobile-First* con tonos neutros, reservando el acabado visual definitivo para el sprint final (`22-diseno-visual`):
+
+- **Planificación secuencial, mapa maestro y alcance de cada sprint:**
+  - `.specify-usuario/05-sprints/sprints.md`

@@ -2,5 +2,8 @@
 .agents/
 .ignored/
 
+# Archivos excluidos del seguimiento de Git
+.specify-usuario/05-sprints/prompts-sprints.md
+
 # Archivos del sistema (macOS)
 .DS_Store
