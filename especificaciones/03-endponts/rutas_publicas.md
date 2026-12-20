@@ -55,7 +55,7 @@ La ruta raíz del subdominio de citas adapta su contenido dinámicamente al esta
 ### 1.3. Persona seleccionada (titular o dependiente) con una o varias citas activas vigentes (`USUARIOS.estado = 'activo'` en el titular)
 
 - Aplica siempre que la persona seleccionada (el propio titular o el dependiente elegido) tenga al menos una cita vigente (`estado = 'activa' AND fecha_hora_fin > NOW()`, criterio uniforme que incluye el intervalo mientras la cita está en curso; tanto si la reservó el propio cliente/tutor como si la agendó la administradora en su nombre, pudiendo coexistir varias citas activas si fueron agendadas por la profesional).
-- **No se muestra la agenda** para esa persona hasta que no le quede ninguna cita activa vigente (`0` citas activas vigentes, al finalizar con `fecha_hora_fin <= NOW()` o cancelarse todas; aunque si el tutor tiene otros perfiles sin cita activa vigente y `bloqueado = false` puede cambiar a ellos desde el selector superior), sino un **resumen recordatorio con todas las citas activas vigentes de ese perfil ordenadas cronológicamente**, indicando en cada una para quién es la cita (cuando corresponde a un dependiente), el día, la hora, la duración, los servicios concertados y su `precio_total` congelado al reservar (si `mostrar_precio = true`).
+- **No se muestra la agenda** para esa persona hasta que no le quede ninguna cita activa vigente (`0` citas activas vigentes, al finalizar con `fecha_hora_fin <= NOW()` o cancelarse todas; aunque si el tutor tiene otros perfiles sin cita activa vigente y `bloqueado = false` puede cambiar a ellos desde el selector superior), sino un **resumen recordatorio con todas las citas activas vigentes de ese perfil ordenadas cronológicamente**, indicando en cada una para quién es la cita (cuando corresponde a un dependiente), el día, la hora, la duración, los servicios concertados (mostrando siempre únicamente el `<nombre del servicio>` limpio aunque alguno haya sido eliminado lógicamente del catálogo) y su `precio_total` congelado al reservar (si `mostrar_precio = true`).
 - Cada cita mostrada incluye su propio botón independiente para **anular la cita**, que abre una **ventana modal de cancelación**:
   - Si la cita ya se ha iniciado (`fecha_hora_inicio <= NOW()`, incluyendo cuando está en curso) o falta menos tiempo que `CONFIGURACIONES.minutos_antelacion_cancelacion` (120 min por defecto; `0` = sin antelación mínima, permitiendo cancelar hasta el inicio de la cita), se impide la anulación automática y se muestra un mensaje claro instando a contactar directamente con la profesional.
   - Si está dentro de plazo, la modal ofrece un campo de texto opcional para **`motivo_cancelacion`** (si se deja vacío se enviará el texto por defecto) y un botón de confirmación.
@@ -211,7 +211,7 @@ _(Rutas orientativas sujetas al enrutado final de la fase de implementación. **
   - `HORARIOS_SEMANALES` y `EXCEPCIONES_AGENDA` dentro del horizonte `dias_max_antelacion_reserva` (hasta las `23:59` de `hoy + N`).
   - Lista de perfiles dependientes vinculados al titular (`[{ id, nombre, sexo }]`, donde `tutor_id = auth.id` y `deleted_at IS NULL`).
   - Catálogo de `SERVICIOS` precargados (`deleted_at IS NULL` y `sexo_aplicable` compatible con el `sexo` del titular y, en su caso, el de sus perfiles dependientes para permitir el filtrado instantáneo en el navegador al cambiar de persona; ocultando `precio` si `mostrar_precio = false`).
-  - Todas las citas activas vigentes (`estado = 'activa' AND fecha_hora_fin > NOW()`, ordenadas cronológicamente, incluyendo `precio_total` si `mostrar_precio = true`) del propio titular y, si procede, de cada uno de sus perfiles dependientes (incluyendo múltiples citas agendadas por la administradora), junto con la zona horaria oficial del salón (`Europe/Madrid`, centralizada en configuración) para el cálculo visual coherente con el servidor.
+  - Todas las citas activas vigentes (`estado = 'activa' AND fecha_hora_fin > NOW()`, ordenadas cronológicamente, cargando sus servicios con `withTrashed()` para mostrar el `<nombre del servicio>` limpio si alguno fue retirado del catálogo, e incluyendo `precio_total` si `mostrar_precio = true`) del propio titular y, si procede, de cada uno de sus perfiles dependientes (incluyendo múltiples citas agendadas por la administradora), junto con la zona horaria oficial del salón (`Europe/Madrid`, centralizada en configuración) para el cálculo visual coherente con el servidor.
 
 ### 2. `GET /login`
 
@@ -417,7 +417,7 @@ _(Todos los endpoints de este bloque se registran en `routes/web.php` —sin pre
   2. Verificar que `fecha_hora_inicio - NOW() >= CONFIGURACIONES.minutos_antelacion_cancelacion` (`0` = sin antelación mínima, permitiendo cancelar hasta justo antes de `fecha_hora_inicio`; si no se cumple, rechazar con `422` y aviso de contactar con la profesional).
 - **Acciones si es válido (`200 OK`):**
   - Actualiza `CITAS`: `estado = 'cancelada'`, `cancelada_por = 'cliente'`, `motivo_cancelacion` (o `NULL` si vacío) y `fecha_hora_cancelacion = NOW()`.
-  - Envía correo de confirmación de cancelación al email del titular/tutor (indicando para quién era la cita si corresponde a un dependiente) y correo de aviso a la administradora (con cliente/dependiente, tramo liberado y motivo o texto por defecto).
+  - Envía correo de confirmación de cancelación al email del titular/tutor (cargando servicios con `withTrashed()` para mostrar únicamente el `<nombre del servicio>` limpio al cliente e indicando para quién era la cita si corresponde a un dependiente) y correo de aviso a la administradora (n.º 10, con cliente/dependiente, tramo liberado, servicios —como `<nombre del servicio> (eliminado en <fecha/hora>)` si alguno fue eliminado— y motivo o texto por defecto).
 
 ### 19. `PUT /mi-cuenta`
 
@@ -427,7 +427,7 @@ _(Todos los endpoints de este bloque se registran en `routes/web.php` —sin pre
 - **Validaciones y acciones en servidor:**
   1. Ignora/impide cualquier modificación de `rol`, `estado`, `bloqueado`, `notas`, `tutor_id`, `fecha_hora_registro` o `fecha_hora_consentimiento`.
   2. Normaliza `telefono` a E.164 (`+34` por defecto para 9 dígitos españoles o prefijo internacional `+...`) y valida unicidad de `telefono` y `email` entre usuarios con `deleted_at IS NULL` (excluyéndose a sí mismo).
-  3. **Si cambia `sexo`:** comprueba que el titular no tiene ninguna **cita activa vigente (`estado = 'activa' AND fecha_hora_fin > NOW()`)** con servicios incompatibles (`sexo_aplicable != 'ambos'`); si existe alguna, rechaza con `422` indicando que debe anularla primero.
+  3. **Si cambia `sexo`:** comprueba que el titular no tiene ninguna **cita activa vigente (`estado = 'activa' AND fecha_hora_fin > NOW()`)** con servicios incompatibles (`sexo_aplicable != 'ambos'`, cargando los servicios de la cita con `withTrashed()`); si existe alguna, rechaza con `422` indicando que debe anularla primero.
   4. Actualiza `nombre`, `sexo` y `telefono`.
   5. **Si `email` difiere del actual:** valida `password_actual` frente al hash almacenado; **no modifica aún `USUARIOS.email` ni `estado`**; elimina tokens previos `tipo = 'cambio_email'` del usuario, genera un nuevo token (`tipo = 'cambio_email'`, `nuevo_email`, vigencia `60 min` desde configuración general) y envía la **Plantilla n.º 3** a `nuevo_email` con el enlace `/cuenta/cambio-email/{token}`, informando en pantalla de que el cambio no será efectivo hasta confirmarlo desde el nuevo correo.
 
@@ -444,7 +444,7 @@ _(Todos los endpoints de este bloque se registran en `routes/web.php` —sin pre
 - **Validaciones y acciones en servidor:**
   1. Verificar estrictamente que `$usuario->tutor_id === auth.id`, `$usuario->rol === 'cliente'` y `$usuario->deleted_at === null` (`403 Forbidden` en caso contrario).
   2. Ignorar/impedir cualquier intento de enviar `email`, `telefono`, `password`, `notas`, `tutor_id`, `estado` o `bloqueado`.
-  3. **Si cambia `sexo`:** comprobar que el dependiente no tiene ninguna **cita activa vigente (`estado = 'activa' AND fecha_hora_fin > NOW()`)** con servicios incompatibles (`sexo_aplicable != 'ambos'`); si existe alguna, rechazar con `422`.
+  3. **Si cambia `sexo`:** comprobar que el dependiente no tiene ninguna **cita activa vigente (`estado = 'activa' AND fecha_hora_fin > NOW()`)** con servicios incompatibles (`sexo_aplicable != 'ambos'`, cargando los servicios de la cita con `withTrashed()`); si existe alguna, rechazar con `422`.
   4. Actualiza `nombre` y `sexo` y devuelve confirmación en `/mi-cuenta`.
 
 ### 22. `POST /cuenta/baja/solicitar`
@@ -466,7 +466,7 @@ _(Todos los endpoints de este bloque se registran en `routes/web.php` —sin pre
   3. Elimina todas las filas de `SESIONES` asociadas al usuario (cerrando sesión en todos los dispositivos).
   4. **Elimina físicamente (`DELETE`)** todos los tokens pendientes del usuario en `TOKENS_ACCESO` (incluyendo el token consumido de `tipo = 'baja'` y cualquier token de recuperación/activación/cambio de email previo).
   5. **Conserva sin cancelar las posibles citas activas vigentes (`estado = 'activa' AND fecha_hora_fin > NOW()`)** tanto del titular como de sus dependientes dados de baja en cascada en `CITAS`: el sistema **no volverá a enviar recordatorios ni correos automáticos** al titular (excluido por `deleted_at IS NOT NULL`), pero dichas citas activas vigentes (con los datos visibles mediante `withTrashed()`) seguirán siendo visibles únicamente para la administradora en su panel hasta que finalicen o se cancelen.
-  6. Envía un **correo electrónico de aviso a la administradora** informando de la baja de la cuenta (y de los dependientes afectados en cascada, si los hubiera) y detallando, si existen, las citas activas vigentes de ambos para que decida si las mantiene o las cancela manualmente.
+  6. Envía un **correo electrónico de aviso a la administradora** (n.º 11) informando de la baja de la cuenta (y de los dependientes afectados en cascada, si los hubiera) y detallando, si existen, las citas activas vigentes de ambos (cargando sus servicios con `withTrashed()` y mostrándolos como `<nombre del servicio> (eliminado en <fecha/hora>)` si alguno fue retirado del catálogo) para que decida si las mantiene o las cancela manualmente.
   7. Envía al titular el correo electrónico final confirmando la baja definitiva (y la de sus dependientes vinculados), el bloqueo legal de datos conforme al art. 32 de la LOPDGDD y recordando —en caso de existir citas activas vigentes— que estas no se han cancelado automáticamente.
   8. Redirige a **`/`** en estado no autenticado con mensaje informativo de confirmación.
 - **Errores:**

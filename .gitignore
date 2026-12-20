@@ -3,7 +3,7 @@
 .ignored/
 
 # Archivos excluidos del seguimiento de Git
-especificaciones-usuario/05-sprints/prompts-sprints.md
+prompts-sprints*
 
 # Archivos del sistema (macOS)
 .DS_Store
