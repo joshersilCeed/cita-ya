@@ -109,7 +109,7 @@
   ACTION REQUIRED: Define measurable success criteria.
   These must be technology-agnostic, measurable, and verifiable directly in the app
   by a non-technical person without reading code (Constitution Principle IV).
-  Scope MUST stay strictly within v1 needs, in Spanish (es-ES), EUR (€), with minimal user data.
+  Scope MUST stay strictly within v1 needs, in Spanish (es-ES), configurable salon currency (default EUR `€`), with minimal user data.
 -->
 
 ### Measurable Outcomes

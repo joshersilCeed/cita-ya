@@ -1,15 +1,11 @@
 <!--
 Sync Impact Report:
-- Version change: plantilla inicial → 1.0.0
+- Version change: 1.0.0 → 1.1.0 (MINOR)
 - Modified principles:
-  - Principio 1 (plantilla) → I. Simplicidad ante todo
-  - Principio 2 (plantilla) → II. Idioma y mercado
-  - Principio 3 (plantilla) → III. Cero alcance fantasma
-  - Principio 4 (plantilla) → IV. Verificable por una persona no técnica
-  - Principio 5 (plantilla) → V. Datos del usuario con respeto
-- Added sections:
-  - Alcance del Producto y Restricciones
-  - Flujo de Trabajo y Verificación
+  - II. Idioma y mercado: admite moneda configurable desde la configuración general del salón (con euro `EUR` / `€` por defecto) en lugar de fijar exclusivamente euros (€).
+- Modified sections:
+  - Alcance del Producto y Restricciones (alineado con moneda configurable, `EUR` por defecto)
+- Added sections: Ninguna
 - Removed sections: Ninguna
 - Templates requiring updates:
   - .specify/templates/plan-template.md (✅ updated)
@@ -36,8 +32,9 @@ existen hoy.
 ### II. Idioma y mercado
 
 Todo el producto (interfaz, mensajes, avisos y textos visibles) DEBE estar redactado en español de
-España. Todos los importes DEBEN expresarse en euros (€) y todos los textos visibles DEBEN
-gestionarse mediante archivos de traducciones, sin literales fijos dispersos por el código.
+España. Todos los importes DEBEN expresarse en la moneda configurada del salón (con el euro,
+`EUR` / `€`, como valor por defecto) y todos los textos visibles DEBEN gestionarse mediante archivos
+de traducciones, sin literales fijos dispersos por el código.
 
 **Motivo**: Asegurar coherencia lingüística para el mercado objetivo y facilitar correcciones o
 futuros idiomas sin tocar la lógica.
@@ -71,7 +68,7 @@ el repositorio.
 
 - El foco exclusivo de esta versión 1 es la reserva de citas online para una peluquería unipersonal.
 - Cualquier texto mostrado al usuario DEBE residir en archivos de traducciones en español de España
-  y respetar el formato local de moneda en euros (€).
+  y respetar el formato de la moneda configurada del salón (`EUR` / `€` por defecto).
 - Toda configuración sensible (credenciales, claves de API o secretos) DEBE suministrarse fuera del
   código fuente.
 
@@ -97,4 +94,4 @@ proyecto.
   (`tasks.md`) y entrega DEBE revisarse frente a estos principios; cualquier desviación de
   simplicidad DEBE justificarse por escrito antes de aplicarse.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-11-30
+**Version**: 1.1.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-20

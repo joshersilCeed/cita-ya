@@ -39,6 +39,8 @@ Partiendo de las especificaciones del punto anterior, los requisitos se han orde
 
 - **Priorización MoSCoW, requisitos no funcionales y coherencia curricular:**
   - [`especificaciones/04-priorizacion-moscow/moscow-v2.md`](especificaciones/04-priorizacion-moscow/moscow-v2.md)
+- **Requisitos funcionales del MVP (solo bloque `M`):**
+  - [`especificaciones/04-priorizacion-moscow/FR-moscow-v2.md`](especificaciones/04-priorizacion-moscow/FR-moscow-v2.md) — Recoge únicamente los **25 `FR`** incluidos en el bloque **`M` (_Must have_)** (describiendo solo la parte que entra en el MVP cuando un `FR` también tiene alcance en `S` o `C`), para hacerse una idea rápida y completa de lo que se va a implementar sin tener que leer los 39 requisitos generales.
 
 ---
 

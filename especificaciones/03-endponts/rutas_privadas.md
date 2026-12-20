@@ -90,7 +90,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
     - **Validación de cambio de sexo:** si el nuevo cliente tiene el mismo `sexo`, siempre se permite. Si tiene un **`sexo` distinto**, el sistema comprueba los servicios asignados: **si todos tienen `sexo_aplicable = 'ambos'` (ninguno afectado), permite cambiar de cliente**; si **al menos un servicio resulta incompatible**, impide la selección (marcando los nodos incompatibles como no seleccionables en la tabla y mostrando aviso claro emplazando a volver a `/admin/citas`).
     - Al seleccionar un cliente válido, sus datos (`nombre`, `teléfono`, `email`, `sexo`, y si es dependiente su condición y el contacto del tutor que recibirá las notificaciones) se muestran en **modo solo lectura** (los datos del cliente solo se editan en `/admin/clientes`).
   - **Sin cliente registrado:** si no hay cliente seleccionado, registra obligatoriamente **`sexo_contacto`** (`hombre`/`mujer`, tomado del `sexo` seleccionado) y permite introducir manualmente los campos opcionales de contacto de la cita (`nombre_contacto`, `telefono_contacto` —validado y normalizado en formato canónico E.164 con `+34` por defecto o `+...`, sin restricción de unicidad en `CITAS`—, `email_contacto`).
-- **Resto de campos de la cita:** muestra todos los campos de `CITAS` (editables únicamente los que corresponda, como `notas` de la cita; no editables los automáticos como `creada_por = 'administradora'` y `precio_total` calculado en servidor y congelado al confirmar).
+- **Resto de campos de la cita:** muestra todos los campos de `CITAS` (editables únicamente los que corresponda, como `notas` de la cita; no editables los automáticos como `creada_por = 'administradora'`, `precio_total` y `moneda` calculados/copiados en servidor y congelados al confirmar).
 - **Confirmación y conflicto de solapamiento (`409`):** la cita se inserta únicamente al pulsar **Confirmar** (disparando correos de confirmación y habilitando recordatorios al email del cliente, al email del tutor si es dependiente indicando para quién es la cita, o a `email_contacto` con aviso de ignorar si no concertó el servicio). Si otro usuario ocupó el hueco justo antes, muestra error amigable y vuelve a `/admin/citas` conservando precargados sexo, servicios y cliente para elegir otro tramo sin perder datos.
 
 ---
@@ -98,9 +98,9 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 ## Vista 1.2: `/admin/citas/{cita}` — Detalle, notas, incidencias y anulación de cita
 
 - **Acceso:** al pulsar sobre una cita (activa o pasada) desde `/admin/citas` o desde `/admin/incidencias` *(orientativamente puede recibir `?semana=YYYY-MM-DD` o `?origen=incidencias` para regresar exactamente al punto de partida)*.
-- **Campos visibles y editables:** muestra el detalle completo equivalente a `/admin/citas/create` (incluyendo su `precio_total` congelado al reservar y, si está cancelada, `cancelada_por`, `fecha_hora_cancelacion` y `motivo_cancelacion`), permitiendo editar **únicamente `notas` e `incidencia`**:
+- **Campos visibles y editables:** muestra el detalle completo equivalente a `/admin/citas/create` (incluyendo su `precio_total` y `moneda` congelados al reservar y, si está cancelada, `cancelada_por`, `fecha_hora_cancelacion` y `motivo_cancelacion`), permitiendo editar **únicamente `notas` e `incidencia`**:
   - **`incidencia`** (`'inasistencia'`, `'retraso'` o sin incidencia): solo es editable cuando la cita está en **`estado = 'activa'`** y su momento de inicio ya se ha alcanzado o superado (`estado = 'activa' AND fecha_hora_inicio <= NOW()`, nunca en citas `canceladas`).
-  - **Sin edición de fecha/hora, precio ni servicios:** no se permite modificar el horario, `precio_total` ni los servicios de una cita ya concertada (para cambiar la hora, la administradora debe anularla y concertar una nueva).
+  - **Sin edición de fecha/hora, precio, moneda ni servicios:** no se permite modificar el horario, `precio_total`, `moneda` ni los servicios de una cita ya concertada (para cambiar la hora, la administradora debe anularla y concertar una nueva).
 - **Reglas de privacidad y visibilidad histórica:**
   - **Cita activa vigente (`estado = 'activa' AND fecha_hora_fin > NOW()`) de usuario con `deleted_at IS NOT NULL`:** muestra sus datos (`withTrashed()`) solo a la administradora hasta que finalice o se cancele, indicando *"Cuenta dada de baja"*, sin enlace editable a `/admin/clientes/{usuario}` y sin envío de recordatorios ni correos.
   - **Cita pasada/finalizada (`fecha_hora_fin <= NOW()`) o cancelada de usuario con `deleted_at IS NOT NULL`:** la cita sigue visible, pero los datos personales del cliente se sustituyen por **`"Usuario borrado"`** (cumplimiento estricto art. 32 LOPDGDD).
@@ -197,7 +197,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 ## Vista 5: `/admin/servicios` — Catálogo de servicios
 
 - Tabla de servicios activos (**`deleted_at IS NULL`**, sustituyendo `deleted_at` al booleano `activo`), ordenados por `nombre` por defecto, sin paginación en el MVP. Los servicios eliminados (`deleted_at IS NOT NULL`) **no aparecen** ni en esta tabla ni en la vista pública (sin papelera ni restauración).
-- Columnas: `nombre`, `sexo_aplicable` (`hombre`, `mujer`, `ambos`), `duracion_minutos`, `precio` (en euros) y `descripcion` (compactables en pantallas pequeñas manteniendo siempre visible `nombre`).
+- Columnas: `nombre`, `sexo_aplicable` (`hombre`, `mujer`, `ambos`), `duracion_minutos`, `precio` (en la `moneda` vigente de `CONFIGURACIONES.moneda`) y `descripcion` (compactables en pantallas pequeñas manteniendo siempre visible `nombre`).
 - Buscador en navegador (nombre/descripción), ordenación por columnas (nombre, duración, precio; asc/desc con indicador visual) y filtro por `sexo_aplicable`.
 - Botón superior derecho para crear nuevo servicio (`/admin/servicios/create`).
 - A la derecha de cada fila, **dos botones de acción**:
@@ -205,7 +205,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
   2. **Borrar:** abre modal de confirmación. Se permite eliminar un servicio **incluso si existen citas activas vigentes (`estado = 'activa' AND fecha_hora_fin > NOW()`) asociadas** (para impedir de inmediato nuevas reservas sin quedar bloqueado): si existen citas activas vigentes asociadas, la modal advierte explícitamente detallando dichas citas y recordando que **no se cancelan automáticamente** (seguirán vigentes salvo anulación manual). Al confirmar, ejecuta **borrado lógico (*soft delete*, `deleted_at = NOW()`)**, retirándolo de inmediato del catálogo para nuevas reservas y preservando intactas tanto las citas activas ya concertadas como el histórico de citas (mostrándose a la administradora como `<nombre del servicio> (eliminado en <fecha/hora>)` en `/admin/citas/{cita}` —para cualquier cita activa, pasada o cancelada— y en los avisos por correo n.º 10 y n.º 11, y al cliente únicamente como `<nombre del servicio>` limpio en `/` y en los correos dirigidos al cliente).
 
 ## Vista 5.1: `/admin/servicios/create` — Alta de servicio
-- Campos: `nombre`, `sexo_aplicable` (`hombre`, `mujer`, `ambos`), `duracion_minutos`, `precio` (en euros) y `descripcion` opcional.
+- Campos: `nombre`, `sexo_aplicable` (`hombre`, `mujer`, `ambos`), `duracion_minutos`, `precio` (en la `moneda` vigente de `CONFIGURACIONES.moneda`) y `descripcion` opcional.
 - **Validaciones:** 1) `nombre` obligatorio y **único únicamente entre servicios no eliminados (`deleted_at IS NULL`)**, insensible a mayúsculas/minúsculas y aplicando `trim`, 2) `sexo_aplicable` válido, 3) `duracion_minutos` entero positivo (`> 0`, granularidad fija de 1 minuto), 4) `precio` numérico `>= 0` (hasta 2 decimales). Feedback claro sin resetear el formulario. Botones: **Cancelar** y **Guardar**.
 
 ## Vista 5.2: `/admin/servicios/{servicio}` — Edición (y borrado) de servicio
@@ -260,14 +260,15 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 ## Vista 8: `/admin/configuracion` — Configuración general del salón (vista única)
 
 - Vista única correspondiente a la tabla de registro único `CONFIGURACIONES` (sin tabla ni subrutas `/create` o `/{id}`). El campo interno `instalacion_completada` **no se muestra ni se edita aquí**.
-- Muestra los 4 parámetros editables del salón inicialmente en **modo solo lectura**:
+- Muestra los 5 parámetros editables del salón inicialmente en **modo solo lectura**:
   - `minutos_antelacion_reserva` (solo clientes; por defecto `60` min).
   - `minutos_antelacion_cancelacion` (solo clientes; por defecto `120` min).
   - `dias_max_antelacion_reserva` (solo clientes; por defecto `30` días naturales completos hasta las `23:59` de `hoy + N`).
   - `mostrar_precio` (booleano; por defecto `false`).
-- **Edición en la misma vista:** botón inferior **"Editar"** que habilita los campos y da paso a los botones **"Cancelar"** (descarta cambios y vuelve a solo lectura) y **"Guardar"** (valida, guarda y vuelve a solo lectura con confirmación).
-- **Restaurar valores por defecto:** botón que exige **confirmación previa mediante modal** detallando los valores por defecto (`60`, `120`, `30`, `false`), centralizados en el **único archivo de configuración general del proyecto** compartido por el *seeder* inicial, esta acción de restauración y el resto de constantes operativas del MVP (regla inicial de recordatorio `120 min`, vigencias de tokens `72 h` / `60 min`, mínimo de contraseña `8`, prefijo `+34`, granularidad `1 min` y **zona horaria oficial del salón `Europe/Madrid`** con cambio CET/CEST automático —no editable en esta vista—). **Esta acción nunca modifica `instalacion_completada`**.
-- **Validaciones:** `minutos_antelacion_reserva` y `minutos_antelacion_cancelacion` enteros `>= 0` (indicando claramente en la interfaz **`0 = sin antelación`** cuando se marque `0`); `dias_max_antelacion_reserva` entero entre `1` y `365` (máximo un año); `mostrar_precio` booleano. Feedback sin resetear el formulario. Los cambios **no afectan retroactivamente** a citas ya concertadas ni canceladas.
+  - `moneda` (selector cerrado ISO 4217 definido en la configuración centralizada: **`EUR`** —Euro, `€`— por defecto o **`USD`** —Dólar estadounidense, `$`—; rige el catálogo de servicios y las nuevas citas).
+- **Edición en la misma vista:** botón inferior **"Editar"** que habilita los campos y da paso a los botones **"Cancelar"** (descarta cambios y vuelve a solo lectura) y **"Guardar"** (valida, guarda y vuelve a solo lectura con confirmación). Si se modifica **`moneda`** existiendo servicios activos y/o citas previas (activas, pasadas o canceladas), se muestra una **confirmación modal previa** advirtiendo explícitamente de que los precios numéricos de los servicios **no se convierten automáticamente** y de que las citas ya concertadas conservarán su `precio_total` y su `moneda` originales.
+- **Restaurar valores por defecto:** botón que exige **confirmación previa mediante modal** detallando los 5 valores por defecto (`60`, `120`, `30`, `false`, `EUR`), centralizados en el **único archivo de configuración general del proyecto** compartido por el *seeder* inicial, esta acción de restauración y el resto de constantes operativas del MVP (catálogo cerrado de monedas `EUR`/`USD`, regla inicial de recordatorio `120 min`, vigencias de tokens `72 h` / `60 min`, mínimo de contraseña `8`, prefijo `+34`, granularidad `1 min` y **zona horaria oficial del salón `Europe/Madrid`** con cambio CET/CEST automático —no editable en esta vista—). Si la moneda actual era distinta de `EUR` y existen servicios activos o citas previas, la modal incluye igualmente la **advertencia de no conversión**. **Esta acción nunca modifica `instalacion_completada`**.
+- **Validaciones:** `minutos_antelacion_reserva` y `minutos_antelacion_cancelacion` enteros `>= 0` (indicando claramente en la interfaz **`0 = sin antelación`** cuando se marque `0`); `dias_max_antelacion_reserva` entero entre `1` y `365` (máximo un año); `mostrar_precio` booleano; `moneda` incluida en el catálogo cerrado de configuración (`EUR`, `USD`). Feedback sin resetear el formulario. Los cambios **no afectan retroactivamente** a citas ya concertadas ni canceladas.
 
 ---
 
@@ -447,7 +448,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 #### 28. `GET /admin/agenda/citas-semana`
 - **Acceso:** Administradora autenticada (AJAX / JSON).
 - **Parámetros de entrada (query):** `fecha_inicio` (`YYYY-MM-DD`, lunes de la semana solicitada; sin restricciones de pasado ni de horizonte máximo).
-- **Respuesta (`200 OK`):** lista de citas en **`estado = 'activa'`** de esa semana (pasadas o futuras; excluyendo las `canceladas`, que se consultan en `/admin/incidencias`) con `{ id, fecha_hora_inicio, fecha_hora_fin, precio_total, estado, cliente_resumen, servicios, incidencia }`, cargando `servicios` con `withTrashed()` (formateando los eliminados como `<nombre del servicio> (eliminado en <fecha/hora>)`), aplicando anonimización (`"Usuario borrado"`) en citas pasadas de usuarios con `deleted_at IS NOT NULL` y permitiendo clicar cada cita para abrir `/admin/citas/{id}`.
+- **Respuesta (`200 OK`):** lista de citas en **`estado = 'activa'`** de esa semana (pasadas o futuras; excluyendo las `canceladas`, que se consultan en `/admin/incidencias`) con `{ id, fecha_hora_inicio, fecha_hora_fin, precio_total, moneda, estado, cliente_resumen, servicios, incidencia }`, cargando `servicios` con `withTrashed()` (formateando los eliminados como `<nombre del servicio> (eliminado en <fecha/hora>)`), aplicando anonimización (`"Usuario borrado"`) en citas pasadas de usuarios con `deleted_at IS NOT NULL` y permitiendo clicar cada cita para abrir `/admin/citas/{id}`.
 
 #### 29. `POST /admin/citas`
 - **Acceso:** Administradora autenticada (form / JSON, CSRF).
@@ -458,13 +459,13 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
   - Si `usuario_id` es nulo: `sexo_contacto` (obligatorio, `'hombre'`|`'mujer'`), `nombre_contacto`, `telefono_contacto` (normalizado en formato canónico E.164, sin restricción de unicidad en `CITAS`), `email_contacto` (opcionales).
   - `notas` (opcional).
 - **Validaciones estrictas en servidor (dentro de transacción, sin límites de antelación ni de cita única):**
-  1. Todos los `servicios` existen, tienen `deleted_at IS NULL` y su `sexo_aplicable` es compatible con el `sexo` de `usuario_id` (si se aporta) o con `sexo_contacto` (si `usuario_id` es nulo); recalcula `duracion_total`, `fecha_hora_fin` y **`precio_total`** en servidor.
+  1. Todos los `servicios` existen, tienen `deleted_at IS NULL` y su `sexo_aplicable` es compatible con el `sexo` de `usuario_id` (si se aporta) o con `sexo_contacto` (si `usuario_id` es nulo); recalcula `duracion_total`, `fecha_hora_fin` y **`precio_total`** (copiando la `moneda` vigente de `CONFIGURACIONES.moneda`) en servidor.
   2. Si se aporta `usuario_id`, verificar que existe con `rol = 'cliente'` y `deleted_at IS NULL` (nunca clientes borrados) y forzar `sexo_contacto = NULL`.
   3. Precisión en minutos enteros (granularidad fija de 1 minuto, sin segundos) y validaciones temporales en la zona horaria oficial del salón (`Europe/Madrid`).
   4. `[fecha_hora_inicio, fecha_hora_fin]` encaja íntegramente dentro de un tramo activo efectivo (`HORARIOS_SEMANALES` + `EXCEPCIONES_AGENDA` `apertura` − `cierre`).
   5. Ausencia de solapamiento con cualquier otra cita en `estado = 'activa'` (`fecha_hora_inicio < nueva_fin AND fecha_hora_fin > nueva_inicio`).
 - **Acciones si es válido (`201 Created` / `302 Found`):**
-  - Inserta en `CITAS` (`estado = 'activa'`, `creada_por = 'administradora'`, `fecha_hora_creacion = NOW()`, `precio_total`, y `sexo_contacto` si `usuario_id IS NULL`) y en `CITAS_SERVICIOS`.
+  - Inserta en `CITAS` (`estado = 'activa'`, `creada_por = 'administradora'`, `fecha_hora_creacion = NOW()`, `precio_total`, `moneda`, y `sexo_contacto` si `usuario_id IS NULL`) y en `CITAS_SERVICIOS`.
   - Dispara el correo de confirmación (y habilita recordatorios automáticos) al destinatario aplicable: email del cliente, email del tutor si es dependiente (indicando para quién es la cita), o `email_contacto` si la cita no tiene cliente registrado.
   - Si se creó **sin `usuario_id`**, devuelve en sesión *flash* (o JSON) los datos de contacto y `cita_id` para abrir en `/admin/citas` la modal opcional de alta rápida de usuario.
 - **Errores:** ante conflicto de solapamiento (`409 Conflict` / redirección con flash de error), vuelve a `/admin/citas` conservando precargados `sexo`, `servicios[]` y `usuario_id`.
@@ -483,7 +484,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 - **Acceso:** Administradora autenticada (form / JSON, CSRF).
 - **Parámetros de entrada:** `notas` (string opcional), `incidencia` (`'inasistencia'` | `'retraso'` | `NULL`).
 - **Validaciones estrictas en servidor:**
-  1. Ignora/impide cualquier modificación de `fecha_hora_inicio`, `fecha_hora_fin`, `precio_total`, `usuario_id` o `servicios`.
+  1. Ignora/impide cualquier modificación de `fecha_hora_inicio`, `fecha_hora_fin`, `precio_total`, `moneda`, `usuario_id` o `servicios`.
   2. Si `incidencia` no es nula (o se modifica), verificar que **`$cita->estado === 'activa'` y `$cita->fecha_hora_inicio <= NOW()`** (rechazando con `422` si la cita está cancelada o aún no ha comenzado).
 - **Acciones (`200 OK` / `302 Found`):** actualiza `notas` e `incidencia` y regresa al origen (`/admin/citas` o `/admin/incidencias`).
 
@@ -623,17 +624,18 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 
 #### 49. `PUT /admin/configuracion`
 - **Acceso:** Administradora autenticada (form / JSON, CSRF).
-- **Parámetros de entrada:** `minutos_antelacion_reserva`, `minutos_antelacion_cancelacion`, `dias_max_antelacion_reserva`, `mostrar_precio`.
+- **Parámetros de entrada:** `minutos_antelacion_reserva`, `minutos_antelacion_cancelacion`, `dias_max_antelacion_reserva`, `mostrar_precio`, `moneda`.
 - **Validaciones estrictas en servidor:**
   1. `minutos_antelacion_reserva`: entero `>= 0` (`0` = sin antelación mínima).
   2. `minutos_antelacion_cancelacion`: entero `>= 0` (`0` = sin antelación mínima).
   3. `dias_max_antelacion_reserva`: entero `>= 1` y `<= 365` (máximo un año).
   4. `mostrar_precio`: booleano.
-- **Acciones (`200 OK` / `302 Found`):** actualiza el registro único de `CONFIGURACIONES` (sin afectar retroactivamente a reservas ya concertadas ni canceladas).
+  5. `moneda`: código ISO 4217 incluido en el catálogo cerrado de configuración centralizada (`EUR` o `USD`). Si difiere de la moneda actual y existen servicios activos o citas previas, exige confirmación previa en cliente advirtiendo de que los precios no se convierten automáticamente y las citas ya creadas conservan su `precio_total` y su `moneda` originales.
+- **Acciones (`200 OK` / `302 Found`):** actualiza el registro único de `CONFIGURACIONES` (sin afectar retroactivamente a reservas ya concertadas ni canceladas, ni convertir los precios numéricos de `SERVICIOS`).
 
 #### 50. `POST /admin/configuracion/restaurar`
 - **Acceso:** Administradora autenticada (form / JSON, CSRF).
-- **Acciones (`200 OK` / `302 Found`):** lee los valores por defecto centralizados en el archivo de configuración general único del proyecto (`minutos_antelacion_reserva = 60`, `minutos_antelacion_cancelacion = 120`, `dias_max_antelacion_reserva = 30`, `mostrar_precio = false`, compartido con el *seeder* inicial y el resto de constantes operativas del MVP —incluida la zona horaria oficial del salón `Europe/Madrid`—), actualiza únicamente esos 4 campos del registro único de `CONFIGURACIONES` (**sin modificar jamás `instalacion_completada`**) y devuelve a `/admin/configuracion` en modo solo lectura con mensaje de confirmación.
+- **Acciones (`200 OK` / `302 Found`):** lee los valores por defecto centralizados en el archivo de configuración general único del proyecto (`minutos_antelacion_reserva = 60`, `minutos_antelacion_cancelacion = 120`, `dias_max_antelacion_reserva = 30`, `mostrar_precio = false`, `moneda = 'EUR'`, compartido con el *seeder* inicial y el resto de constantes operativas del MVP —catálogo de monedas `EUR`/`USD` y zona horaria oficial del salón `Europe/Madrid`—), actualiza únicamente esos 5 campos del registro único de `CONFIGURACIONES` (**sin modificar jamás `instalacion_completada`** ni convertir precios existentes; si la moneda actual era distinta de `EUR` y existen servicios o citas, la interfaz muestra previamente la advertencia de no conversión en la modal de confirmación) y devuelve a `/admin/configuracion` en modo solo lectura con mensaje de confirmación.
 
 ---
 

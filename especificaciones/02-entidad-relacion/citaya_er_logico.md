@@ -44,12 +44,13 @@
 <span style="margin-left: 40px; color: #008000;">nuevo_email ACEPTA NULOS (<mark style="background-color: #ffff00;">solo informado cuando tipo = ‘cambio_email’ para mantener intacto USUARIOS.email hasta confirmar el enlace</mark>)</span><br>
 <span style="margin-left: 40px; color: #008000;">fecha_hora_expiracion es de tipo DATETIME (<mark style="background-color: #ffff00;">vigencia centralizada en archivo de configuración: 72 h para ‘activacion’; 60 min para ‘recuperacion’, ‘baja’ y ‘cambio_email’</mark>)</span></p>
 
-<p><strong>CITAS</strong> (<u>id</u>, fecha_hora_inicio, fecha_hora_fin, precio_total, estado, creada_por, fecha_hora_creacion, sexo_contacto, nombre_contacto, telefono_contacto, email_contacto, notas, cancelada_por, motivo_cancelacion, fecha_hora_cancelacion, incidencia, <span style="color: #008000;"><u>usuario_id*</u></span>)<br>
+<p><strong>CITAS</strong> (<u>id</u>, fecha_hora_inicio, fecha_hora_fin, precio_total, moneda, estado, creada_por, fecha_hora_creacion, sexo_contacto, nombre_contacto, telefono_contacto, email_contacto, notas, cancelada_por, motivo_cancelacion, fecha_hora_cancelacion, incidencia, <span style="color: #008000;"><u>usuario_id*</u></span>)<br>
 <span style="margin-left: 20px; color: #008000;">Donde =&gt;</span><br>
 <span style="margin-left: 40px; color: #008000;">usuario_id es FK de USUARIOS(id) UC y D Set Null y ACEPTA NULOS (citas sin cliente registrado)</span><br>
 <span style="margin-left: 40px; color: #008000;">fecha_hora_inicio es de tipo DATETIME</span><br>
 <span style="margin-left: 40px; color: #008000;">fecha_hora_fin es de tipo DATETIME (CHECK fecha_hora_fin &gt; fecha_hora_inicio)</span><br>
-<span style="margin-left: 40px; color: #008000;">precio_total es de tipo DECIMAL(6,2) en euros (€) (NOT NULL, CHECK precio_total &gt;= 0; <mark style="background-color: #ffff00;">congelado al confirmar la cita como suma de los servicios seleccionados</mark>)</span><br>
+<span style="margin-left: 40px; color: #008000;">precio_total es de tipo DECIMAL(6,2) (NOT NULL, CHECK precio_total &gt;= 0; <mark style="background-color: #ffff00;">congelado al confirmar la cita como suma de los servicios seleccionados</mark>)</span><br>
+<span style="margin-left: 40px; color: #008000;">moneda es un campo <mark style="background-color: #ffff00;">NUMERADO[‘EUR’, ‘USD’]</mark> (NOT NULL, ISO 4217; <mark style="background-color: #ffff00;">copiada de CONFIGURACIONES.moneda y congelada al confirmar la cita, sin conversión automática si cambia la configuración</mark>)</span><br>
 <span style="margin-left: 40px; color: #008000;">estado es un campo <mark style="background-color: #ffff00;">NUMERADO[‘activa’, ‘cancelada’]</mark></span><br>
 <span style="margin-left: 40px; color: #008000;">creada_por es un campo <mark style="background-color: #ffff00;">NUMERADO[‘cliente’, ‘administradora’]</mark></span><br>
 <span style="margin-left: 40px; color: #008000;">fecha_hora_creacion es de tipo DATETIME</span><br>
@@ -69,7 +70,7 @@
 <span style="margin-left: 40px; color: #008000;">nombre es único <mark style="background-color: #ffff00;">entre servicios no eliminados (deleted_at IS NULL)</mark>, insensible a mayúsculas/minúsculas aplicando <code>trim</code> (validado en aplicación para permitir reutilizar nombres de servicios ya eliminados)</span><br>
 <span style="margin-left: 40px; color: #008000;">sexo_aplicable es un campo <mark style="background-color: #ffff00;">NUMERADO[‘hombre’, ‘mujer’, ‘ambos’]</mark></span><br>
 <span style="margin-left: 40px; color: #008000;">duracion_minutos es de tipo INT (CHECK duracion_minutos &gt; 0; <mark style="background-color: #ffff00;">granularidad mínima fija de 1 minuto en el MVP</mark>)</span><br>
-<span style="margin-left: 40px; color: #008000;">precio es de tipo DECIMAL(6,2) en euros (€)</span><br>
+<span style="margin-left: 40px; color: #008000;">precio es de tipo DECIMAL(6,2) (interpretado siempre en la divisa vigente de CONFIGURACIONES.moneda, sin columna propia)</span><br>
 <span style="margin-left: 40px; color: #008000;">descripcion ACEPTA NULOS</span><br>
 <span style="margin-left: 40px; color: #008000;">deleted_at es de tipo DATETIME y ACEPTA NULOS (<mark style="background-color: #ffff00;">Soft Delete: NULL = activo en catálogo; NOT NULL = retirado de nuevas reservas conservando citas activas ya concertadas e histórico de citas</mark>)</span></p>
 
@@ -78,13 +79,14 @@
 <span style="margin-left: 40px;">cita_id es FK de CITAS(id) UC y DC</span><br>
 <span style="margin-left: 40px;">servicio_id es FK de SERVICIOS(id) UC y D Restrict</span></span></p>
 
-<p><strong>CONFIGURACIONES</strong> (<u>id</u>, minutos_antelacion_reserva, minutos_antelacion_cancelacion, dias_max_antelacion_reserva, mostrar_precio, instalacion_completada)<br>
+<p><strong>CONFIGURACIONES</strong> (<u>id</u>, minutos_antelacion_reserva, minutos_antelacion_cancelacion, dias_max_antelacion_reserva, mostrar_precio, moneda, instalacion_completada)<br>
 <span style="margin-left: 20px; color: #008000;">Donde =&gt;</span><br>
 <span style="margin-left: 40px; color: #008000;">Tabla de registro único (1 sola fila en el MVP de agenda única; valores por defecto y constantes como la zona horaria oficial <code>Europe/Madrid</code> centralizados en el archivo único de configuración general del proyecto)</span><br>
 <span style="margin-left: 40px; color: #008000;">minutos_antelacion_reserva es de tipo INT (CHECK minutos_antelacion_reserva &gt;= 0; <mark style="background-color: #ffff00;">por defecto 60; 0 = sin antelación; solo aplica a clientes</mark>)</span><br>
 <span style="margin-left: 40px; color: #008000;">minutos_antelacion_cancelacion es de tipo INT (CHECK minutos_antelacion_cancelacion &gt;= 0; <mark style="background-color: #ffff00;">por defecto 120; 0 = sin antelación; solo aplica a clientes</mark>)</span><br>
 <span style="margin-left: 40px; color: #008000;">dias_max_antelacion_reserva es de tipo INT (CHECK dias_max_antelacion_reserva BETWEEN 1 AND 365; <mark style="background-color: #ffff00;">por defecto 30; días naturales completos hasta las 23:59 de hoy + N; solo aplica a clientes</mark>)</span><br>
 <span style="margin-left: 40px; color: #008000;">mostrar_precio es de tipo BOOLEAN (<mark style="background-color: #ffff00;">por defecto false</mark>)</span><br>
+<span style="margin-left: 40px; color: #008000;">moneda es un campo <mark style="background-color: #ffff00;">NUMERADO[‘EUR’, ‘USD’]</mark> (NOT NULL, ISO 4217; <mark style="background-color: #ffff00;">por defecto ‘EUR’; catálogo cerrado en configuración centralizada; cambiarla o restaurarla no convierte precios ni altera citas previas</mark>)</span><br>
 <span style="margin-left: 40px; color: #008000;">instalacion_completada es de tipo BOOLEAN (<mark style="background-color: #ffff00;">por defecto false; pasa permanentemente a true al completar /admin/primer-acceso; campo interno no visible ni restaurado en /admin/configuracion</mark>)</span></p>
 
 <p><strong>HORARIOS_SEMANALES</strong> (<u>id</u>, dia_semana, hora_inicio, hora_fin)<br>
