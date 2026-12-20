@@ -111,6 +111,7 @@ flowchart TD
     c_fcrea([fecha_hora_creacion])
     c_dur(["(duracion_total)"])
     c_pre([precio_total])
+    c_mon([moneda])
     c_scon([sexo_contacto])
     c_ncon([nombre_contacto])
     c_tcon([telefono_contacto])
@@ -129,6 +130,7 @@ flowchart TD
     CITA --- c_fcrea
     CITA --- c_dur
     CITA --- c_pre
+    CITA --- c_mon
     %% Atributos opcionales de CITA
     CITA -.- c_scon
     CITA -.- c_ncon
@@ -187,6 +189,7 @@ flowchart TD
     cfg_can([minutos_antelacion_cancelacion])
     cfg_dmax([dias_max_antelacion_reserva])
     cfg_pre([mostrar_precio])
+    cfg_mon([moneda])
     cfg_inst([instalacion_completada])
 
     CONF --- cfg_id
@@ -194,6 +197,7 @@ flowchart TD
     CONF --- cfg_can
     CONF --- cfg_dmax
     CONF --- cfg_pre
+    CONF --- cfg_mon
     CONF --- cfg_inst
 
     %% Atributos de HORARIO_SEMANAL (entidad independiente)

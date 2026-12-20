@@ -151,7 +151,7 @@ Examples of foundational tasks (adjust based on your project):
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] TXXX [P] Verify all visible strings are in Spanish (es-ES) translation files and currency formatted in EUR (€)
+- [ ] TXXX [P] Verify all visible strings are in Spanish (es-ES) translation files and currency formatted using the configured salon currency (default EUR `€`)
 - [ ] TXXX [P] Verify only minimal user data is requested and zero secrets or credentials exist in code
 - [ ] TXXX Code cleanup and simplification (remove any unrequested or speculative v1 complexity)
 - [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/

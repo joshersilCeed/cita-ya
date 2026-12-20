@@ -41,7 +41,7 @@
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
 - [ ] **I. Simplicidad ante todo**: ¿Se elige la solución más simple para una v1 sin complejidad anticipada?
-- [ ] **II. Idioma y mercado**: ¿Todo el producto está en español de España, importes en euros (€) y textos en archivos de traducciones?
+- [ ] **II. Idioma y mercado**: ¿Todo el producto está en español de España, importes en la moneda configurada del salón (`EUR` / `€` por defecto) y textos en archivos de traducciones?
 - [ ] **III. Cero alcance fantasma**: ¿Todo lo planificado corresponde exactamente a requisitos escritos en `spec.md`?
 - [ ] **IV. Verificable por una persona no técnica**: ¿Cada criterio de éxito se comprueba usando la app, sin leer código?
 - [ ] **V. Datos del usuario con respeto**: ¿Se piden solo datos imprescindibles y cero claves o secretos en el código?
