@@ -71,7 +71,7 @@
 <span style="margin-left: 40px; color: #008000;">duracion_minutos es de tipo INT (CHECK duracion_minutos &gt; 0; <mark style="background-color: #ffff00;">granularidad mínima fija de 1 minuto en el MVP</mark>)</span><br>
 <span style="margin-left: 40px; color: #008000;">precio es de tipo DECIMAL(6,2) en euros (€)</span><br>
 <span style="margin-left: 40px; color: #008000;">descripcion ACEPTA NULOS</span><br>
-<span style="margin-left: 40px; color: #008000;">deleted_at es de tipo DATETIME y ACEPTA NULOS (<mark style="background-color: #ffff00;">Soft Delete: NULL = activo en catálogo; NOT NULL = eliminado conservando histórico de citas</mark>)</span></p>
+<span style="margin-left: 40px; color: #008000;">deleted_at es de tipo DATETIME y ACEPTA NULOS (<mark style="background-color: #ffff00;">Soft Delete: NULL = activo en catálogo; NOT NULL = retirado de nuevas reservas conservando citas activas ya concertadas e histórico de citas</mark>)</span></p>
 
 <p><span style="color: #008000;"><strong>CITAS_SERVICIOS</strong> (<u>cita_id*</u>, <u>servicio_id*</u>)<br>
 <span style="margin-left: 20px;">Donde =&gt;</span><br>

@@ -104,7 +104,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 - **Reglas de privacidad y visibilidad histórica:**
   - **Cita activa vigente (`estado = 'activa' AND fecha_hora_fin > NOW()`) de usuario con `deleted_at IS NOT NULL`:** muestra sus datos (`withTrashed()`) solo a la administradora hasta que finalice o se cancele, indicando *"Cuenta dada de baja"*, sin enlace editable a `/admin/clientes/{usuario}` y sin envío de recordatorios ni correos.
   - **Cita pasada/finalizada (`fecha_hora_fin <= NOW()`) o cancelada de usuario con `deleted_at IS NOT NULL`:** la cita sigue visible, pero los datos personales del cliente se sustituyen por **`"Usuario borrado"`** (cumplimiento estricto art. 32 LOPDGDD).
-  - **Cita no activa (pasada o cancelada) con servicio eliminado (`SERVICIOS.deleted_at IS NOT NULL`):** el servicio se muestra con el formato **`<nombre del servicio> (eliminado en <fecha/hora>)`**, manteniendo el histórico íntegro y diferenciando incluso dos servicios eliminados que hubieran compartido nombre.
+  - **Cualquier cita (activa, pasada o cancelada) con servicio eliminado (`SERVICIOS.deleted_at IS NOT NULL`):** el servicio se muestra con el formato **`<nombre del servicio> (eliminado en <fecha/hora>)`** (tanto en `/admin/citas/{cita}` como en los avisos por correo a la administradora n.º 10 y n.º 11), manteniendo íntegras tanto las citas activas ya concertadas como el histórico y diferenciando incluso dos servicios eliminados que hubieran compartido nombre *(en la vista pública `/` y en los correos dirigidos al cliente se muestra únicamente `<nombre del servicio>` limpio)*.
 - **Acciones en la parte inferior:**
   - **Cancelar / Volver:** regresa sin guardar cambios a `/admin/citas` (o `/admin/incidencias` si procede de ahí).
   - **Guardar:** guarda cambios en `notas` y/o `incidencia`.
@@ -202,7 +202,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 - Botón superior derecho para crear nuevo servicio (`/admin/servicios/create`).
 - A la derecha de cada fila, **dos botones de acción**:
   1. **Editar:** abre `/admin/servicios/{servicio}`.
-  2. **Borrar:** abre modal de confirmación. Antes de eliminar, el sistema comprueba que **no existan citas activas pendientes/no vencidas** asociadas al servicio; si existen, bloquea el borrado avisando a la administradora de que deben anularse o vencer antes. Si no existen, ejecuta **borrado lógico (*soft delete*, `deleted_at = NOW()`)**, preservando el histórico de citas antiguas donde aparecerá como `<nombre del servicio> (eliminado en <fecha/hora>)`.
+  2. **Borrar:** abre modal de confirmación. Se permite eliminar un servicio **incluso si existen citas activas vigentes (`estado = 'activa' AND fecha_hora_fin > NOW()`) asociadas** (para impedir de inmediato nuevas reservas sin quedar bloqueado): si existen citas activas vigentes asociadas, la modal advierte explícitamente detallando dichas citas y recordando que **no se cancelan automáticamente** (seguirán vigentes salvo anulación manual). Al confirmar, ejecuta **borrado lógico (*soft delete*, `deleted_at = NOW()`)**, retirándolo de inmediato del catálogo para nuevas reservas y preservando intactas tanto las citas activas ya concertadas como el histórico de citas (mostrándose a la administradora como `<nombre del servicio> (eliminado en <fecha/hora>)` en `/admin/citas/{cita}` —para cualquier cita activa, pasada o cancelada— y en los avisos por correo n.º 10 y n.º 11, y al cliente únicamente como `<nombre del servicio>` limpio en `/` y en los correos dirigidos al cliente).
 
 ## Vista 5.1: `/admin/servicios/create` — Alta de servicio
 - Campos: `nombre`, `sexo_aplicable` (`hombre`, `mujer`, `ambos`), `duracion_minutos`, `precio` (en euros) y `descripcion` opcional.
@@ -211,7 +211,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 ## Vista 5.2: `/admin/servicios/{servicio}` — Edición (y borrado) de servicio
 - Accesible solo para servicios no eliminados (`deleted_at IS NULL`, `404` en otro caso). Mismos campos y validaciones que en creación (excluyendo el propio servicio al validar la unicidad de `nombre`).
 - **Validaciones específicas en edición:** 1) si cambia `sexo_aplicable`, se **bloquea la operación** si existe al menos una cita activa vigente (`estado = 'activa' AND fecha_hora_fin > NOW()`) incompatible —evaluando `USUARIOS.sexo` en citas con cuenta y `CITAS.sexo_contacto` en citas sin cuenta—, detallando las citas afectadas sin mostrar otros avisos; 2) superada la validación de sexo, si se modifica `duracion_minutos` y/o `precio`, el sistema **informa y solicita confirmación previa** advirtiendo de que las citas ya concertadas conservarán su duración (`[fecha_hora_inicio, fecha_hora_fin]`) y su `precio_total` anteriores.
-- Botones: **Cancelar**, **Guardar** y opcionalmente **Borrar** (con la misma confirmación y validación de citas activas pendientes).
+- Botones: **Cancelar**, **Guardar** y opcionalmente **Borrar** (con la misma confirmación modal y aviso explícito si existen citas activas vigentes asociadas).
 
 ---
 
@@ -228,8 +228,8 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
   7. Solicitud de baja definitiva RGPD con enlace de verificación (cliente titular — `/cuenta/baja/{token}`, `60 min`; nunca administradora).
   8. Confirmación final de baja y bloqueo legal RGPD — art. 32 LOPDGDD (cliente titular, incluyendo aviso de baja en cascada de dependientes vinculados y citas activas vigentes).
   9. Aviso de nueva cita reservada por cliente/tutor (administradora).
-  10. Aviso de cita cancelada por cliente/tutor (administradora).
-  11. Aviso de baja RGPD de un cliente y sus dependientes vinculados (administradora).
+  10. Aviso de cita cancelada por cliente/tutor (administradora; si algún servicio fue eliminado del catálogo, lo muestra como `<nombre del servicio> (eliminado en <fecha/hora>)`).
+  11. Aviso de baja RGPD de un cliente y sus dependientes vinculados (administradora; si alguna cita activa vigente incluye un servicio eliminado del catálogo, lo muestra como `<nombre del servicio> (eliminado en <fecha/hora>)`).
 - Pulsar sobre cualquier fila (o botón de ver detalle) abre **`/admin/emails/{claveEmail}`**.
 
 ## Vista 6.1: `/admin/emails/{claveEmail}` — Detalle y vista previa de email automático (solo lectura)
@@ -328,7 +328,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 ### 4. `GET /admin/citas/{cita}`
 - **Acceso:** Administradora autenticada (*Route Model Binding* `Cita $cita`).
 - **Parámetros opcionales (query — posibilidad orientativa en Blade + JS):** `semana` (`YYYY-MM-DD`) u `origen` (`'incidencias'`) para el enlace de vuelta.
-- **Respuesta:** Renderiza la **Vista 1.2**, cargando relaciones con `withTrashed()` y aplicando las reglas de visualización: datos del cliente borrado visibles solo en citas activas vigentes (`estado = 'activa' AND fecha_hora_fin > NOW()`, etiquetadas como `"Cuenta dada de baja"`), sustituidos por `"Usuario borrado"` en citas pasadas/finalizadas o canceladas, y servicios eliminados formateados como `<nombre del servicio> (eliminado en <fecha/hora>)` en citas no activas.
+- **Respuesta:** Renderiza la **Vista 1.2**, cargando relaciones con `withTrashed()` y aplicando las reglas de visualización: datos del cliente borrado visibles solo en citas activas vigentes (`estado = 'activa' AND fecha_hora_fin > NOW()`, etiquetadas como `"Cuenta dada de baja"`), sustituidos por `"Usuario borrado"` en citas pasadas/finalizadas o canceladas, y servicios eliminados formateados como `<nombre del servicio> (eliminado en <fecha/hora>)` en cualquier cita (activa, pasada o cancelada).
 
 ### 5. `GET /admin/clientes`
 - **Acceso:** Administradora autenticada.
@@ -447,7 +447,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 #### 28. `GET /admin/agenda/citas-semana`
 - **Acceso:** Administradora autenticada (AJAX / JSON).
 - **Parámetros de entrada (query):** `fecha_inicio` (`YYYY-MM-DD`, lunes de la semana solicitada; sin restricciones de pasado ni de horizonte máximo).
-- **Respuesta (`200 OK`):** lista de citas en **`estado = 'activa'`** de esa semana (pasadas o futuras; excluyendo las `canceladas`, que se consultan en `/admin/incidencias`) con `{ id, fecha_hora_inicio, fecha_hora_fin, precio_total, estado, cliente_resumen, servicios, incidencia }`, aplicando anonimización (`"Usuario borrado"`) en citas pasadas de usuarios con `deleted_at IS NOT NULL` y permitiendo clicar cada cita para abrir `/admin/citas/{id}`.
+- **Respuesta (`200 OK`):** lista de citas en **`estado = 'activa'`** de esa semana (pasadas o futuras; excluyendo las `canceladas`, que se consultan en `/admin/incidencias`) con `{ id, fecha_hora_inicio, fecha_hora_fin, precio_total, estado, cliente_resumen, servicios, incidencia }`, cargando `servicios` con `withTrashed()` (formateando los eliminados como `<nombre del servicio> (eliminado en <fecha/hora>)`), aplicando anonimización (`"Usuario borrado"`) en citas pasadas de usuarios con `deleted_at IS NOT NULL` y permitiendo clicar cada cita para abrir `/admin/citas/{id}`.
 
 #### 29. `POST /admin/citas`
 - **Acceso:** Administradora autenticada (form / JSON, CSRF).
@@ -494,7 +494,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
   1. Verificar que `$cita->estado === 'activa'` y que **aún no se ha iniciado (`$cita->fecha_hora_inicio > NOW()`)**; rechaza con `422` en citas pasadas o ya iniciadas (no aplica `minutos_antelacion_cancelacion`).
 - **Acciones (`200 OK` / `302 Found`):**
   - Actualiza `CITAS`: `estado = 'cancelada'`, `cancelada_por = 'administradora'`, `motivo_cancelacion` (o `NULL` si vacío) y `fecha_hora_cancelacion = NOW()`.
-  - Envía correo automático de cancelación si existe email destinatario válido (cliente con email y `deleted_at IS NULL`, tutor con email y `deleted_at IS NULL` si es dependiente indicando para quién era la cita, o `email_contacto`).
+  - Envía correo automático de cancelación (n.º 6, cargando los servicios con `withTrashed()` para mostrar únicamente el `<nombre del servicio>` limpio al cliente) si existe email destinatario válido (cliente con email y `deleted_at IS NULL`, tutor con email y `deleted_at IS NULL` si es dependiente indicando para quién era la cita, o `email_contacto`).
 
 ---
 
@@ -517,7 +517,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 - **Validaciones estrictas en servidor:**
   1. No permite modificar `rol`, `estado` manualmente, `bloqueado` (se gestiona vía Endpoint 35), `fecha_hora_registro` ni `fecha_hora_consentimiento`.
   2. Normalización E.164 de `telefono` y unicidad de `email` y `telefono` entre `deleted_at IS NULL` excluyendo a `$usuario->id`.
-  3. **Si cambia `sexo`:** verificar que `$usuario` no tiene ninguna **cita activa vigente (`estado = 'activa' AND fecha_hora_fin > NOW()`)** con servicios incompatibles (`sexo_aplicable != 'ambos'`); si existe alguna, rechazar con `422` detallando qué citas deben cancelarse previamente.
+  3. **Si cambia `sexo`:** verificar que `$usuario` no tiene ninguna **cita activa vigente (`estado = 'activa' AND fecha_hora_fin > NOW()`)** con servicios incompatibles (`sexo_aplicable != 'ambos'`, cargando los servicios de la cita con `withTrashed()`); si existe alguna, rechazar con `422` detallando qué citas deben cancelarse previamente.
   4. **Reglas de `tutor_id`:**
      - Para vincular a un tutor (`tutor_id != NULL`): el cliente editado debe estar en `estado = 'sin_acceso'`, sin `email`, sin `telefono` propio, sin dependientes a su cargo, con `password IS NULL` y `bloqueado = false`, y el tutor debe cumplir `rol = 'cliente'`, `tutor_id IS NULL` y `deleted_at IS NULL`.
      - Para independizar un dependiente (`tutor_id = NULL`): permite asignar `email` y/o `telefono` propios.
@@ -591,8 +591,8 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 
 #### 44. `DELETE /admin/servicios/{servicio}`
 - **Acceso:** Administradora autenticada (form / JSON, CSRF; solo `deleted_at IS NULL`).
-- **Validaciones estrictas en servidor:** comprobar que **no existe ninguna cita en `estado = 'activa'` y pendiente/no vencida (`fecha_hora_fin > NOW()`)** vinculada a `$servicio` en `CITAS_SERVICIOS`; si existe, rechazar con `422` avisando que deben anularse esas citas o esperar a que venzan.
-- **Acciones (`200 OK` / `302 Found`):** aplica **borrado lógico (*soft delete*)** actualizando `SERVICIOS.deleted_at = NOW()`, conservando la referencia histórica en `CITAS_SERVICIOS`.
+- **Comportamiento y confirmación previa:** se permite el borrado lógico aunque existan citas activas vigentes (`estado = 'activa' AND fecha_hora_fin > NOW()`) vinculadas a `$servicio` en `CITAS_SERVICIOS`; antes de invocar este endpoint, la interfaz muestra en la modal de confirmación las citas activas vigentes afectadas advirtiendo explícitamente de que **no se cancelan automáticamente** y seguirán vigentes salvo anulación manual.
+- **Acciones (`200 OK` / `302 Found`):** aplica **borrado lógico (*soft delete*)** actualizando `SERVICIOS.deleted_at = NOW()`, retirando el servicio de inmediato del catálogo para nuevas reservas y conservando intactas tanto las citas activas ya concertadas como el histórico en `CITAS_SERVICIOS` (mostrándose a la administradora como `<nombre del servicio> (eliminado en <fecha/hora>)` en `/admin/citas/{cita}` y en los avisos por correo n.º 10 y n.º 11, y al cliente únicamente como `<nombre del servicio>` limpio en `/` y en los correos dirigidos al cliente).
 
 ---
 
