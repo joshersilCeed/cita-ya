@@ -49,9 +49,9 @@
 | Sprint / Rama Git | Zona | URLs principales | Alcance resumido | Trazabilidad (`FR-*` / Correos) |
 | :--- | :---: | :--- | :--- | :--- |
 | `04-auth-y-admin-mi-cuenta` | Admin / Auth | `/login`, `/admin`, `/admin/mi-cuenta` | Inicio/cierre de sesión (*Recuérdame*, *rate limiting*, aviso si `pendiente_activacion`), protección `/admin/*`, redirección `/admin` → `/admin/citas` y `/admin/mi-cuenta` (datos básicos + cambio de contraseña, email en solo lectura) | `FR-005..007`, `FR-019` *(base)* |
-| `05-admin-servicios` | Admin | `/admin/servicios`, `/create`, `/{servicio}` | CRUD de servicios (`hombre`/`mujer`/`ambos`, duración `1 min`, precio en `CONFIGURACIONES.moneda`, nombre único entre activos) y **`SoftDeletes` permitido incluso con citas activas vigentes** (ocultando el servicio de nuevas reservas y avisando en la modal de confirmación de que no se cancelan las citas afectadas) | `FR-026` *(base)* |
+| `05-admin-servicios` | Admin | `/admin/servicios`, `/create`, `/{servicio}/edit` | CRUD de servicios (`hombre`/`mujer`/`ambos`, duración `1 min`, precio en `CONFIGURACIONES.moneda`, nombre único entre activos) y **`SoftDeletes` permitido incluso con citas activas vigentes** (ocultando el servicio de nuevas reservas y avisando en la modal de confirmación de que no se cancelan las citas afectadas) | `FR-026` *(base)* |
 | `06-admin-horarios-y-excepciones` | Admin | `/admin/horario-semanal*`, `/admin/excepciones-agenda*` | Plantilla semanal recurrente + excepciones puntuales (`apertura`/`cierre`) sin solapamientos, `DisponibilidadService` en `Europe/Madrid` y bloqueo frente a cambios que dejen sin cobertura citas activas vigentes | `FR-024`, `FR-025` |
-| `07-admin-clientes` | Admin | `/admin/clientes`, `/create`, `/{usuario}` | Listado plano de clientes titulares (búsqueda, ordenación y filtro por `estado`), normalización E.164 (`+34`), alta con/sin email y edición básica | `FR-010`, `FR-011` *(plano)*, `FR-012` *(titulares)*, **Correo n.º 2** *(activación)* |
+| `07-admin-clientes` | Admin | `/admin/clientes`, `/create`, `/{usuario}/edit` | Listado plano de clientes titulares (búsqueda, ordenación y filtro por `estado`), normalización E.164 (`+34`), alta con/sin email y edición básica | `FR-010`, `FR-011` *(plano)*, `FR-012` *(titulares)*, **Correo n.º 2** *(activación)* |
 | `08-admin-citas` | Admin | `/admin/citas`, `/create`, `/{cita}` | Agenda semanal sin horizonte ni límites (solo `estado = activa`), alta para cliente titular o **sin cuenta** (`sexo_contacto` + datos opcionales), `notas` privadas, servicios eliminados como `<nombre> (eliminado en <fecha/hora>)` y anulación manual | `FR-032..035` *(sin modal/depend.)*, `FR-036` *(notas)*, **Correos n.º 5 y n.º 6** |
 | `09-publico-acceso-y-reservas` | Público | `/privacidad`, `/activacion/{token}`, `/` | Cláusula pública por capas `/privacidad`, activación inicial con creación de clave y consentimiento RGPD (`POST`, sin mutar en `GET`), y agenda pública `/` para titular (anónimo, servicios compatibles, ajuste `1 min`, límite 1 cita activa, concurrencia `409`, resumen cronológico y anulación en plazo con nombre limpio de servicios) | `FR-009`, `FR-018` *(privacidad)*, `FR-023` *(`/privacidad`)*, `FR-029`, `FR-030` *(titular)*, `FR-032..034`, *(reutiliza n.º 5 y n.º 6)* |
 
@@ -84,10 +84,10 @@ Los requisitos clasificados como **`C`** en [`moscow-v2.md`](../04-priorizacion-
 | **Admin** | `/admin/configuracion` _(acción restaurar)_ | Botón *"Restaurar valores por defecto"* con ventana modal de confirmación que restablece los 5 parámetros operativos (`60`, `120`, `30`, `false`, `'EUR'`) desde `config/citaya.php` sin alterar `instalacion_completada` (mostrando aviso de no conversión si la moneda actual era distinta de `EUR` y existen servicios o citas). | `FR-027` *(restaurar)* |
 | **Admin** | `/admin/clientes*`, `/admin/citas*` _(dependientes)_ | Perfiles dependientes (`tutor_id` en un solo nivel), acordeón jerárquico en `/admin/clientes` y en el buscador de `/admin/citas`, avisos de campos visibles/internos e independización o vinculación a tutor conservando el historial. | `FR-011` *(árbol)*, `FR-012` *(depend.)*, `FR-013`, `FR-017`, `FR-035` *(depend.)* |
 | **Público** | `/`, `/mi-cuenta`, `/cuenta/baja/{token}` _(dependientes)_ | Pestañas familiares en `/` y `/mi-cuenta` (límite de 1 cita activa y edición de nombre/sexo por dependiente), junto con propagación de la baja RGPD en cascada a dependientes aún vinculados. | `FR-018` *(depend.)*, `FR-023` *(cascada)*, `FR-030` *(pestañas depend.)* |
-| **Admin / Auth** | `/admin/clientes/{usuario}`, `/activacion/{token}` _(reactivación)_ | Vaciado de email desde admin (`sin_acceso` conservando contraseña, consentimiento y `bloqueado`) y cambio/reasignación de email existente con reactivación en un solo clic (`72 h`, sin volver a pedir clave ni RGPD). | `FR-015`, `FR-016`, **Correo n.º 3** *(variante A: 72 h)* |
+| **Admin / Auth** | `/admin/clientes/{usuario}/edit`, `/activacion/{token}` _(reactivación)_ | Vaciado de email desde admin (`sin_acceso` conservando contraseña, consentimiento y `bloqueado`) y cambio/reasignación de email existente con reactivación en un solo clic (`72 h`, sin volver a pedir clave ni RGPD). | `FR-015`, `FR-016`, **Correo n.º 3** *(variante A: 72 h)* |
 | **Transversal** | `/admin/mi-cuenta`, `/mi-cuenta`, `/cuenta/cambio-email/{token}` | Cambio diferido del propio correo electrónico exigiendo contraseña actual, manteniendo el correo vigente y la sesión abierta hasta confirmar el enlace de un solo uso (`60 min`). | `FR-019` *(cambio email)*, `FR-021`, **Correo n.º 3** *(variante B: 60 min)* |
 | **Admin** | `/admin/citas` _(modal alta rápida)_ | Ventana modal opcional tras confirmar una cita sin cliente registrado para dar de alta al usuario (titular o dependiente) con sus datos precargados, vincular la cita y limpiar los campos `*_contacto`. | `FR-035` *(modal alta rápida)*, *(reutiliza n.º 2 y n.º 5)* |
-| **Admin** | `/admin/recordatorios`, `/create`, `/{reglaRecordatorio}` | Panel CRUD para crear, editar, activar/desactivar y eliminar múltiples reglas de recordatorio con antelación única en minutos, preservando el histórico de envíos realizados. | `FR-037` |
+| **Admin** | `/admin/recordatorios`, `/create`, `/{reglaRecordatorio}/edit` | Panel CRUD para crear, editar, activar/desactivar y eliminar múltiples reglas de recordatorio con antelación única en minutos, preservando el histórico de envíos realizados. | `FR-037` |
 | **Admin** | `/admin/emails`, `/admin/emails/{claveEmail}` | Catálogo informativo en modo estrictamente solo lectura con los 11 correos automáticos, filtro por destinatario, reglas exactas de disparo/omisión y vista previa renderizada desde plantillas Blade y traducciones. | `FR-039` *(catálogo)* |
 
 ---
@@ -128,7 +128,7 @@ Los requisitos clasificados como **`C`** en [`moscow-v2.md`](../04-priorizacion-
 ### Sprint `05-admin-servicios` _(`M`)_
 
 - **Rama Git:** `05-admin-servicios`
-- **URLs:** `/admin/servicios`, `/admin/servicios/create`, `/admin/servicios/{servicio}`.
+- **URLs:** `/admin/servicios`, `/admin/servicios/create`, `/admin/servicios/{servicio}/edit`.
 - **Contratos:** [`rutas_privadas.md`](../03-endponts/rutas_privadas.md) (V5, V5.1, V5.2; Ep `14..16, 42..44`).
 - **Requisitos:** `FR-001`, `FR-006`, `FR-026` _(base)_, `FR-028`.
 - **Alcance:**
@@ -158,7 +158,7 @@ Los requisitos clasificados como **`C`** en [`moscow-v2.md`](../04-priorizacion-
 ### Sprint `07-admin-clientes` _(`M`)_
 
 - **Rama Git:** `07-admin-clientes`
-- **URLs:** `/admin/clientes`, `/admin/clientes/create`, `/admin/clientes/{usuario}`.
+- **URLs:** `/admin/clientes`, `/admin/clientes/create`, `/admin/clientes/{usuario}/edit`.
 - **Contratos:** [`rutas_privadas.md`](../03-endponts/rutas_privadas.md) (V2..2.2 base; Ep `5..7, 33, 34` sin `35`).
 - **Requisitos:** `FR-001`, `FR-002`, `FR-006`, `FR-010`, `FR-011` _(plano)_, `FR-012` _(titulares)_, **Correo n.º 2**.
 - **Alcance:**

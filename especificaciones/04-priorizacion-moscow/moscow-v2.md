@@ -84,8 +84,8 @@ Los **39 requisitos funcionales (`FR-001` a `FR-039`)** coinciden íntegramente 
 | **`FR-012`** | Alta `/admin/clientes/create`: clientes titulares (con email → activación; sin email → `sin_acceso`) y perfiles dependientes (`tutor_id`). | Alto | **`M` / `C`** | **`M`:** solo clientes titulares. **`C`:** perfiles dependientes (`tutor_id` nullable preparado en BD). |
 | **`FR-013`** | Avisos explícitos en `/admin/clientes/*` distinguiendo campos visibles/editables por el cliente frente a campos internos. | Bajo | **`C`** | Detalle de UX asociado a `/mi-cuenta` y dependientes. |
 | **`FR-014`** | Indicador booleano `bloqueado` independiente de `estado`, con confirmación al bloquear y doble confirmación al desbloquear. | Bajo | **`S`** | **`S-3`:** columna `bloqueado` preparada en BD (`false`); interfaz y efecto (`FR-031`) opcionales en `S`. |
-| **`FR-015`** | Vaciar el correo de un titular en `/admin/clientes/{usuario}` pasando a `sin_acceso` y conservando clave, consentimiento y `bloqueado`. | Medio | **`C`** | Casuística avanzada reservada para `C`. |
-| **`FR-016`** | Añadir o cambiar correo existente en `/admin/clientes/{usuario}` cerrando sesiones y enviando n.º 2 o n.º 3 (reactivación `72 h`). | Medio | **`C`** | Reservado para `C` junto con la Plantilla n.º 3 y la rama de reactivación de `/activacion/{token}`. |
+| **`FR-015`** | Vaciar el correo de un titular en `/admin/clientes/{usuario}/edit` pasando a `sin_acceso` y conservando clave, consentimiento y `bloqueado`. | Medio | **`C`** | Casuística avanzada reservada para `C`. |
+| **`FR-016`** | Añadir o cambiar correo existente en `/admin/clientes/{usuario}/edit` cerrando sesiones y enviando n.º 2 o n.º 3 (reactivación `72 h`). | Medio | **`C`** | Reservado para `C` junto con la Plantilla n.º 3 y la rama de reactivación de `/activacion/{token}`. |
 | **`FR-017`** | Independizar un perfil dependiente o vincular una ficha `sin_acceso` existente a un tutor. | Alto | **`C`** | Dependiente de `tutor_id`; reservado para `C`. |
 
 #### Bloque D — Autogestión de cuenta (`/mi-cuenta`, `/admin/mi-cuenta`) y baja RGPD

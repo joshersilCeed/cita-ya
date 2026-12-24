@@ -1,5 +1,7 @@
 # CitaYa
 
+## Sobre la aplicación
+
 Aplicación web para la gestión y reserva de citas online de una peluquería unipersonal (**CitaYa** / Peluquería Davinia).
 
 ---
@@ -176,8 +178,9 @@ _(Los puertos `8001`, `5174` y `3307` se eligen para evitar colisiones con los p
 ./vendor/bin/sail php vendor/bin/pint --test            # Comprobar formato con Pint
 ./vendor/bin/sail php vendor/bin/pint                   # Formatear con Pint
 
-# Sincronizar guías de IA tras modificación de .ai/guidelines/citaya.md
-./vendor/bin/sail artisan boost:update --no-discover --ignore-skills
+# Sincronizar guías y skills de IA con Laravel Boost
+./vendor/bin/sail artisan boost:update --no-discover --ignore-skills  # Tras modificar .ai/guidelines/citaya.md
+./vendor/bin/sail artisan boost:update --no-discover                  # Tras añadir o eliminar una skill en .ai/skills/ (editar una ya enlazada no lo requiere)
 ```
 
 ---

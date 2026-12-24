@@ -130,7 +130,7 @@ La ruta raíz del subdominio de citas adapta su contenido dinámicamente al esta
 
 ## Vista 3: `/activacion/{token}` — Activación inicial de cuenta o reactivación tras cambio de correo por administración
 
-- **Acceso:** Exclusivamente para usuarios no autenticados (middleware `guest`). Si un usuario ya autenticado accede a esta URL, se le redirige a `/` (o a `/admin` si `rol = 'administradora'`). *(Cuando la administradora cambia o reasigna el email de un cliente en `/admin/clientes/{usuario}`, todas sus sesiones activas se cierran de inmediato, por lo que no puede tener sesión abierta).*
+- **Acceso:** Exclusivamente para usuarios no autenticados (middleware `guest`). Si un usuario ya autenticado accede a esta URL, se le redirige a `/` (o a `/admin` si `rol = 'administradora'`). *(Cuando la administradora cambia o reasigna el email de un cliente en `/admin/clientes/{usuario}/edit`, todas sus sesiones activas se cierran de inmediato, por lo que no puede tener sesión abierta).*
 - **Validación del enlace (sin mutar estado en `GET`):** El servidor calcula el hash SHA-256 de `{token}` y comprueba si existe en `TOKENS_ACCESO` con `tipo = 'activacion'`, `fecha_hora_expiracion > NOW()` y usuario asociado con `USUARIOS.deleted_at IS NULL` y `USUARIOS.estado = 'pendiente_activacion'`:
   - **Si el enlace es válido y `USUARIOS.password IS NULL` (Activación inicial — Plantilla n.º 2):** muestra un **formulario de activación** que solicita:
     - Campo **`password`** (obligatorio, **mínimo 8 caracteres** según el archivo centralizado de configuración) y confirmación **`password_confirmation`** (obligatorio).

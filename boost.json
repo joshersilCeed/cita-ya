@@ -11,6 +11,8 @@
         "testing-best-practices",
         "telescope-debugging",
         "tailwindcss-development",
-        "peladonpe-laravel-boilerplate"
+        "peladonpe-laravel-boilerplate",
+        "peladonpe-laravel-controller-mock",
+        "peladonpe-laravel-datos-mock"
     ]
 }
