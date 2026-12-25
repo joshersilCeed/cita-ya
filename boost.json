@@ -12,7 +12,7 @@
         "telescope-debugging",
         "tailwindcss-development",
         "peladonpe-laravel-boilerplate",
-        "peladonpe-laravel-controller-mock",
+        "peladonpe-laravel-controllers-mock",
         "peladonpe-laravel-datos-mock"
     ]
 }

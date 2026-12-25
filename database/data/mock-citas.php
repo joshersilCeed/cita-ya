@@ -19,7 +19,7 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => null,
         'incidencia' => null,
-        'usuario_id' => 1,
+        'usuario_id' => 2,
     ],
     2 => [
         'id' => 2,
@@ -39,7 +39,7 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => null,
         'incidencia' => null,
-        'usuario_id' => 2,
+        'usuario_id' => 3,
     ],
     3 => [
         'id' => 3,
@@ -59,7 +59,7 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => null,
         'incidencia' => null,
-        'usuario_id' => 3,
+        'usuario_id' => 4,
     ],
     4 => [
         'id' => 4,
@@ -79,7 +79,7 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => null,
         'incidencia' => null,
-        'usuario_id' => 11,
+        'usuario_id' => 12,
     ],
     5 => [
         'id' => 5,
@@ -99,7 +99,7 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => null,
         'incidencia' => null,
-        'usuario_id' => 5,
+        'usuario_id' => 6,
     ],
     6 => [
         'id' => 6,
@@ -119,7 +119,7 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => null,
         'incidencia' => null,
-        'usuario_id' => 4,
+        'usuario_id' => 5,
     ],
     7 => [
         'id' => 7,
@@ -159,7 +159,7 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => null,
         'incidencia' => null,
-        'usuario_id' => 6,
+        'usuario_id' => 7,
     ],
     9 => [
         'id' => 9,
@@ -179,7 +179,7 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => null,
         'incidencia' => null,
-        'usuario_id' => 7,
+        'usuario_id' => 8,
     ],
     10 => [
         'id' => 10,
@@ -199,7 +199,7 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => null,
         'incidencia' => null,
-        'usuario_id' => 12,
+        'usuario_id' => 13,
     ],
     11 => [
         'id' => 11,
@@ -219,7 +219,7 @@ return [
         'motivo_cancelacion' => 'Cambio de turno en el trabajo.',
         'fecha_hora_cancelacion' => '2026-12-16 09:45:00',
         'incidencia' => null,
-        'usuario_id' => 3,
+        'usuario_id' => 4,
     ],
     12 => [
         'id' => 12,
@@ -259,7 +259,7 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => null,
         'incidencia' => null,
-        'usuario_id' => 8,
+        'usuario_id' => 9,
     ],
     14 => [
         'id' => 14,
@@ -279,7 +279,7 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => null,
         'incidencia' => null,
-        'usuario_id' => 9,
+        'usuario_id' => 10,
     ],
     15 => [
         'id' => 15,
@@ -299,7 +299,7 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => null,
         'incidencia' => null,
-        'usuario_id' => 1,
+        'usuario_id' => 2,
     ],
     16 => [
         'id' => 16,
@@ -319,7 +319,7 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => null,
         'incidencia' => null,
-        'usuario_id' => 10,
+        'usuario_id' => 11,
     ],
     17 => [
         'id' => 17,
@@ -339,7 +339,7 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => null,
         'incidencia' => null,
-        'usuario_id' => 2,
+        'usuario_id' => 3,
     ],
     18 => [
         'id' => 18,
@@ -359,7 +359,7 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => null,
         'incidencia' => null,
-        'usuario_id' => 3,
+        'usuario_id' => 4,
     ],
     19 => [
         'id' => 19,
@@ -399,7 +399,7 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => null,
         'incidencia' => null,
-        'usuario_id' => 1,
+        'usuario_id' => 2,
     ],
     21 => [
         'id' => 21,
@@ -419,7 +419,7 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => null,
         'incidencia' => null,
-        'usuario_id' => 4,
+        'usuario_id' => 5,
     ],
     22 => [
         'id' => 22,
@@ -439,7 +439,7 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => null,
         'incidencia' => null,
-        'usuario_id' => 5,
+        'usuario_id' => 6,
     ],
     23 => [
         'id' => 23,
@@ -459,7 +459,7 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => '2026-12-23 20:00:00',
         'incidencia' => null,
-        'usuario_id' => 6,
+        'usuario_id' => 7,
     ],
     24 => [
         'id' => 24,
@@ -499,7 +499,7 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => null,
         'incidencia' => null,
-        'usuario_id' => 7,
+        'usuario_id' => 8,
     ],
     26 => [
         'id' => 26,
@@ -519,7 +519,7 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => null,
         'incidencia' => null,
-        'usuario_id' => 1,
+        'usuario_id' => 2,
     ],
     27 => [
         'id' => 27,
@@ -539,7 +539,7 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => null,
         'incidencia' => null,
-        'usuario_id' => 11,
+        'usuario_id' => 12,
     ],
     28 => [
         'id' => 28,
@@ -559,7 +559,7 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => null,
         'incidencia' => null,
-        'usuario_id' => 8,
+        'usuario_id' => 9,
     ],
     29 => [
         'id' => 29,
@@ -599,6 +599,6 @@ return [
         'motivo_cancelacion' => null,
         'fecha_hora_cancelacion' => null,
         'incidencia' => null,
-        'usuario_id' => 9,
+        'usuario_id' => 10,
     ],
 ];

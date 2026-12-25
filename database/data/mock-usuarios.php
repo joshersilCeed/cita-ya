@@ -3,6 +3,23 @@
 return [
     1 => [
         'id' => 1,
+        'nombre' => 'admin',
+        'email' => 'admin@example.com',
+        'password' => '$2y$12$KqIktB3ct1tNbjbnUIT/pexe32xQ6shznTaGJ9iLet.AAN0LC93kG',
+        'rol' => 'administradora',
+        'estado' => 'activo',
+        'bloqueado' => false,
+        'fecha_hora_registro' => '2026-10-01 09:00:00',
+        'telefono' => '+34600000000',
+        'sexo' => 'mujer',
+        'notas' => null,
+        'remember_token' => null,
+        'fecha_hora_consentimiento' => '2026-10-01 09:00:00',
+        'deleted_at' => null,
+        'tutor_id' => null,
+    ],
+    2 => [
+        'id' => 2,
         'nombre' => 'Laura Martínez Gómez',
         'email' => 'laura.martinez@example.com',
         'password' => '$2y$12$KqIktB3ct1tNbjbnUIT/pexe32xQ6shznTaGJ9iLet.AAN0LC93kG',
@@ -18,8 +35,8 @@ return [
         'deleted_at' => null,
         'tutor_id' => null,
     ],
-    2 => [
-        'id' => 2,
+    3 => [
+        'id' => 3,
         'nombre' => 'Carlos Navarro Ruiz',
         'email' => 'carlos.navarro@example.com',
         'password' => '$2y$12$KqIktB3ct1tNbjbnUIT/pexe32xQ6shznTaGJ9iLet.AAN0LC93kG',
@@ -35,8 +52,8 @@ return [
         'deleted_at' => null,
         'tutor_id' => null,
     ],
-    3 => [
-        'id' => 3,
+    4 => [
+        'id' => 4,
         'nombre' => 'Marta Serrano López',
         'email' => 'marta.serrano@example.com',
         'password' => '$2y$12$KqIktB3ct1tNbjbnUIT/pexe32xQ6shznTaGJ9iLet.AAN0LC93kG',
@@ -52,8 +69,8 @@ return [
         'deleted_at' => null,
         'tutor_id' => null,
     ],
-    4 => [
-        'id' => 4,
+    5 => [
+        'id' => 5,
         'nombre' => 'Javier Ortega Pérez',
         'email' => 'javier.ortega@example.com',
         'password' => '$2y$12$KqIktB3ct1tNbjbnUIT/pexe32xQ6shznTaGJ9iLet.AAN0LC93kG',
@@ -69,8 +86,8 @@ return [
         'deleted_at' => null,
         'tutor_id' => null,
     ],
-    5 => [
-        'id' => 5,
+    6 => [
+        'id' => 6,
         'nombre' => 'Elena Domínguez Gil',
         'email' => 'elena.dominguez@example.com',
         'password' => '$2y$12$KqIktB3ct1tNbjbnUIT/pexe32xQ6shznTaGJ9iLet.AAN0LC93kG',
@@ -86,8 +103,8 @@ return [
         'deleted_at' => null,
         'tutor_id' => null,
     ],
-    6 => [
-        'id' => 6,
+    7 => [
+        'id' => 7,
         'nombre' => 'David Morales Sánchez',
         'email' => 'david.morales@example.com',
         'password' => '$2y$12$KqIktB3ct1tNbjbnUIT/pexe32xQ6shznTaGJ9iLet.AAN0LC93kG',
@@ -103,8 +120,8 @@ return [
         'deleted_at' => null,
         'tutor_id' => null,
     ],
-    7 => [
-        'id' => 7,
+    8 => [
+        'id' => 8,
         'nombre' => 'Sofía Vázquez Torres',
         'email' => 'sofia.vazquez@example.com',
         'password' => '$2y$12$KqIktB3ct1tNbjbnUIT/pexe32xQ6shznTaGJ9iLet.AAN0LC93kG',
@@ -120,8 +137,8 @@ return [
         'deleted_at' => null,
         'tutor_id' => null,
     ],
-    8 => [
-        'id' => 8,
+    9 => [
+        'id' => 9,
         'nombre' => 'Alejandro Romero Díaz',
         'email' => 'alejandro.romero@example.com',
         'password' => '$2y$12$KqIktB3ct1tNbjbnUIT/pexe32xQ6shznTaGJ9iLet.AAN0LC93kG',
@@ -137,8 +154,8 @@ return [
         'deleted_at' => null,
         'tutor_id' => null,
     ],
-    9 => [
-        'id' => 9,
+    10 => [
+        'id' => 10,
         'nombre' => 'Lucía Fernández Castro',
         'email' => 'lucia.fernandez@example.com',
         'password' => null,
@@ -154,8 +171,8 @@ return [
         'deleted_at' => null,
         'tutor_id' => null,
     ],
-    10 => [
-        'id' => 10,
+    11 => [
+        'id' => 11,
         'nombre' => 'Pablo Jiménez Herrera',
         'email' => 'pablo.jimenez@example.com',
         'password' => null,
@@ -171,8 +188,8 @@ return [
         'deleted_at' => null,
         'tutor_id' => null,
     ],
-    11 => [
-        'id' => 11,
+    12 => [
+        'id' => 12,
         'nombre' => 'Carmen Molina Ruiz',
         'email' => null,
         'password' => null,
@@ -188,8 +205,8 @@ return [
         'deleted_at' => null,
         'tutor_id' => null,
     ],
-    12 => [
-        'id' => 12,
+    13 => [
+        'id' => 13,
         'nombre' => 'Antonio Vargas León',
         'email' => null,
         'password' => null,
