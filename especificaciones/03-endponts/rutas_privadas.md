@@ -102,7 +102,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
   - **`incidencia`** (`'inasistencia'`, `'retraso'` o sin incidencia): solo es editable cuando la cita está en **`estado = 'activa'`** y su momento de inicio ya se ha alcanzado o superado (`estado = 'activa' AND fecha_hora_inicio <= NOW()`, nunca en citas `canceladas`).
   - **Sin edición de fecha/hora, precio, moneda ni servicios:** no se permite modificar el horario, `precio_total`, `moneda` ni los servicios de una cita ya concertada (para cambiar la hora, la administradora debe anularla y concertar una nueva).
 - **Reglas de privacidad y visibilidad histórica:**
-  - **Cita activa vigente (`estado = 'activa' AND fecha_hora_fin > NOW()`) de usuario con `deleted_at IS NOT NULL`:** muestra sus datos (`withTrashed()`) solo a la administradora hasta que finalice o se cancele, indicando *"Cuenta dada de baja"*, sin enlace editable a `/admin/clientes/{usuario}` y sin envío de recordatorios ni correos.
+  - **Cita activa vigente (`estado = 'activa' AND fecha_hora_fin > NOW()`) de usuario con `deleted_at IS NOT NULL`:** muestra sus datos (`withTrashed()`) solo a la administradora hasta que finalice o se cancele, indicando *"Cuenta dada de baja"*, sin enlace editable a `/admin/clientes/{usuario}/edit` y sin envío de recordatorios ni correos.
   - **Cita pasada/finalizada (`fecha_hora_fin <= NOW()`) o cancelada de usuario con `deleted_at IS NOT NULL`:** la cita sigue visible, pero los datos personales del cliente se sustituyen por **`"Usuario borrado"`** (cumplimiento estricto art. 32 LOPDGDD).
   - **Cualquier cita (activa, pasada o cancelada) con servicio eliminado (`SERVICIOS.deleted_at IS NOT NULL`):** el servicio se muestra con el formato **`<nombre del servicio> (eliminado en <fecha/hora>)`** (tanto en `/admin/citas/{cita}` como en los avisos por correo a la administradora n.º 10 y n.º 11), manteniendo íntegras tanto las citas activas ya concertadas como el histórico y diferenciando incluso dos servicios eliminados que hubieran compartido nombre *(en la vista pública `/` y en los correos dirigidos al cliente se muestra únicamente `<nombre del servicio>` limpio)*.
 - **Acciones en la parte inferior:**
@@ -114,7 +114,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 
 ## Vista 2: `/admin/clientes` — Listado jerárquico y gestión de bloqueo de clientes
 
-- **Alcance y privacidad RGPD:** muestra únicamente usuarios con `rol = 'cliente'` y `deleted_at IS NULL` (sin paginación en el MVP). Los usuarios con **`deleted_at IS NOT NULL` no aparecen en el listado** ni son accesibles por URL en `/admin/clientes/{usuario}`.
+- **Alcance y privacidad RGPD:** muestra únicamente usuarios con `rol = 'cliente'` y `deleted_at IS NULL` (sin paginación en el MVP). Los usuarios con **`deleted_at IS NOT NULL` no aparecen en el listado** ni son accesibles por URL en `/admin/clientes/{usuario}/edit`.
 - **Tabla en formato jerárquico árbol/acordeón:**
   - Los clientes titulares aparecen ordenados por `nombre` por defecto; sus **perfiles dependientes (`tutor_id IS NOT NULL`) se muestran justo debajo de su nodo tutor, indentados hacia la derecha y en modo acordeón colapsable (desplegados por defecto)**, heredando la posición de su tutor al ordenar.
   - Columnas: `id`, `nombre`, `email`, `teléfono`, `sexo`, `estado` (`sin_acceso`, `pendiente_activacion`, `activo`), **`bloqueado`** (`sí`/`no`), vínculo de tutor (p. ej. *"Dependiente de María"*) y `notas` (compactables en pantallas pequeñas manteniendo siempre visible `nombre`).
@@ -125,7 +125,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 - **Acciones:**
   - Botón superior derecho para dar de alta un nuevo cliente (`/admin/clientes/create`, sin botón *"Añadir dependiente"* por fila).
   - A la derecha de cada fila, **dos botones de acción**:
-    1. **Editar:** abre `/admin/clientes/{usuario}`.
+    1. **Editar:** abre `/admin/clientes/{usuario}/edit`.
     2. **Bloquear / Desbloquear:** la administradora **no puede borrar usuarios** (acción reservada al cliente vía baja RGPD desde `/mi-cuenta`). El bloqueo opera sobre el booleano independiente **`USUARIOS.bloqueado`** en cuentas titulares (permitiendo también desbloquear una cuenta con `bloqueado = true` aunque se encuentre en `sin_acceso` o `pendiente_activacion`, ya que el bloqueo jamás se pierde al vaciar o cambiar el email ni al hacer *soft delete*): exige confirmación previa (y doble confirmación al desbloquear), resalta visualmente al cliente bloqueado (p. ej. fondo rojo) y alterna el botón entre *Bloquear* y *Desbloquear*. Un tutor con `bloqueado = true` no puede reservar online ni para sí mismo ni para sus dependientes, aunque sigue plenamente editable para la administradora.
 
 ---
@@ -143,7 +143,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 
 ---
 
-## Vista 2.2: `/admin/clientes/{usuario}` — Detalle y edición de cliente
+## Vista 2.2: `/admin/clientes/{usuario}/edit` — Detalle y edición de cliente
 
 - **Acceso:** únicamente para usuarios con `rol = 'cliente'` y `deleted_at IS NULL` (`404` si está eliminado o corresponde a la administradora). Incluye un **aviso informativo explícito** recordando a la administradora que `nombre`, `email`, `teléfono` y `sexo` (en titulares) o `nombre` y `sexo` (en dependientes) son visibles y editables por el propio usuario/tutor en `/mi-cuenta`, mientras que `notas`, `estado` y `bloqueado` permanecen estrictamente privados.
 - **Campos mostrados:**
@@ -164,14 +164,14 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 
 - Muestra una **agenda semanal visual de lunes a domingo** con los tramos habituales activos ya configurados (arrancando **inicialmente vacía** tras la instalación para que la profesional defina sus tramos reales, p. ej. martes a viernes `09:00–14:00` y `16:30–19:00`).
 - Los tramos inactivos muestran un indicador **`+`** con `cursor-pointer` que abre **`/admin/horario-semanal/create`** pasando el día seleccionado (y opcionalmente los límites del hueco inactivo como sugerencia, orientativamente por *query string* en Blade + JS).
-- Hacer clic sobre un tramo activo existente abre su vista de edición en **`/admin/horario-semanal/{horarioSemanal}`**.
+- Hacer clic sobre un tramo activo existente abre su vista de edición en **`/admin/horario-semanal/{horarioSemanal}/edit`**.
 
 ## Vista 3.1: `/admin/horario-semanal/create` — Alta de tramo de horario semanal
 - Recibe el día de la semana seleccionado *(orientativamente vía `?dia_semana=...&hora_inicio=...&hora_fin=...` en Blade + JS)*.
 - Permite elegir `hora_inicio` y `hora_fin` dentro de ese día (`00:00` a `23:59`) con **granularidad fija de 1 minuto** (sin segundos).
 - **Validaciones:** 1) íntegramente dentro del día, 2) `hora_fin > hora_inicio`, 3) sin solapamiento con ningún otro tramo activo del mismo día. Feedback claro sin resetear el formulario. Botones: **Cancelar** (`/admin/horario-semanal`) y **Guardar**.
 
-## Vista 3.2: `/admin/horario-semanal/{horarioSemanal}` — Edición y borrado de tramo semanal
+## Vista 3.2: `/admin/horario-semanal/{horarioSemanal}/edit` — Edición y borrado de tramo semanal
 - Permite modificar `hora_inicio` y `hora_fin` aplicando las mismas validaciones que en creación (excluyendo el propio tramo editado de la comprobación de solapamiento), así como **borrar el tramo** (previa confirmación modal).
 - **Protección frente a citas activas futuras:** si al modificar (recortar/desplazar) o borrar el tramo resulta afectada alguna cita futura en `estado = 'activa'` (no se consideran citas pasadas), el sistema **impide la operación** y avisa claramente a la administradora detallando qué citas activas debe cancelar previamente.
 - Botones inferiores: **Cancelar**, **Guardar** y **Borrar**.
@@ -182,13 +182,13 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 
 - Tabla responsive (sin paginación en el MVP) ordenada de la **más reciente (arriba) a la más lejana (abajo)** mostrando todos los campos relevantes: `fecha_hora_inicio`, `fecha_hora_fin`, `tipo` (`apertura` excepcional o `cierre` extraordinario) y `motivo` (p. ej. vacaciones).
 - Filtro por `tipo` (`todas`, `apertura`, `cierre`) en el navegador.
-- Botón superior derecho para crear nueva excepción (`/admin/excepciones-agenda/create`). Pulsar sobre una fila (o botón de editar) abre `/admin/excepciones-agenda/{excepcionAgenda}`.
+- Botón superior derecho para crear nueva excepción (`/admin/excepciones-agenda/create`). Pulsar sobre una fila (o botón de editar) abre `/admin/excepciones-agenda/{excepcionAgenda}/edit`.
 
 ## Vista 4.1: `/admin/excepciones-agenda/create` — Alta de excepción de agenda
 - Campos: `fecha_hora_inicio`, `fecha_hora_fin` (granularidad fija de **1 minuto**, sin segundos), `tipo` (`apertura` / `cierre`) y `motivo` opcional.
 - **Validaciones:** `fecha_hora_fin > fecha_hora_inicio`, sin solapamiento con ninguna otra excepción existente, y **protección frente a citas activas futuras** (si un `cierre` deja inactivo un tramo con citas futuras en `estado = 'activa'`, impide la operación indicando las citas que deben anularse previamente). Feedback claro sin resetear el formulario. Botones: **Cancelar** y **Guardar**.
 
-## Vista 4.2: `/admin/excepciones-agenda/{excepcionAgenda}` — Edición y borrado de excepción
+## Vista 4.2: `/admin/excepciones-agenda/{excepcionAgenda}/edit` — Edición y borrado de excepción
 - Mismos campos y validaciones que en creación (excluyendo la propia excepción del solapamiento), más botón **Borrar** (con confirmación modal).
 - **Protección frente a citas activas futuras:** tanto al editar (p. ej. ampliar un cierre o reducir una apertura excepcional dejando fuera una cita activa futura) como al borrar (p. ej. eliminar una apertura excepcional con citas activas futuras), el sistema bloquea la operación avisando de las citas afectadas. Botones: **Cancelar**, **Guardar** y **Borrar**.
 
@@ -201,14 +201,14 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 - Buscador en navegador (nombre/descripción), ordenación por columnas (nombre, duración, precio; asc/desc con indicador visual) y filtro por `sexo_aplicable`.
 - Botón superior derecho para crear nuevo servicio (`/admin/servicios/create`).
 - A la derecha de cada fila, **dos botones de acción**:
-  1. **Editar:** abre `/admin/servicios/{servicio}`.
+  1. **Editar:** abre `/admin/servicios/{servicio}/edit`.
   2. **Borrar:** abre modal de confirmación. Se permite eliminar un servicio **incluso si existen citas activas vigentes (`estado = 'activa' AND fecha_hora_fin > NOW()`) asociadas** (para impedir de inmediato nuevas reservas sin quedar bloqueado): si existen citas activas vigentes asociadas, la modal advierte explícitamente detallando dichas citas y recordando que **no se cancelan automáticamente** (seguirán vigentes salvo anulación manual). Al confirmar, ejecuta **borrado lógico (*soft delete*, `deleted_at = NOW()`)**, retirándolo de inmediato del catálogo para nuevas reservas y preservando intactas tanto las citas activas ya concertadas como el histórico de citas (mostrándose a la administradora como `<nombre del servicio> (eliminado en <fecha/hora>)` en `/admin/citas/{cita}` —para cualquier cita activa, pasada o cancelada— y en los avisos por correo n.º 10 y n.º 11, y al cliente únicamente como `<nombre del servicio>` limpio en `/` y en los correos dirigidos al cliente).
 
 ## Vista 5.1: `/admin/servicios/create` — Alta de servicio
 - Campos: `nombre`, `sexo_aplicable` (`hombre`, `mujer`, `ambos`), `duracion_minutos`, `precio` (en la `moneda` vigente de `CONFIGURACIONES.moneda`) y `descripcion` opcional.
 - **Validaciones:** 1) `nombre` obligatorio y **único únicamente entre servicios no eliminados (`deleted_at IS NULL`)**, insensible a mayúsculas/minúsculas y aplicando `trim`, 2) `sexo_aplicable` válido, 3) `duracion_minutos` entero positivo (`> 0`, granularidad fija de 1 minuto), 4) `precio` numérico `>= 0` (hasta 2 decimales). Feedback claro sin resetear el formulario. Botones: **Cancelar** y **Guardar**.
 
-## Vista 5.2: `/admin/servicios/{servicio}` — Edición (y borrado) de servicio
+## Vista 5.2: `/admin/servicios/{servicio}/edit` — Edición (y borrado) de servicio
 - Accesible solo para servicios no eliminados (`deleted_at IS NULL`, `404` en otro caso). Mismos campos y validaciones que en creación (excluyendo el propio servicio al validar la unicidad de `nombre`).
 - **Validaciones específicas en edición:** 1) si cambia `sexo_aplicable`, se **bloquea la operación** si existe al menos una cita activa vigente (`estado = 'activa' AND fecha_hora_fin > NOW()`) incompatible —evaluando `USUARIOS.sexo` en citas con cuenta y `CITAS.sexo_contacto` en citas sin cuenta—, detallando las citas afectadas sin mostrar otros avisos; 2) superada la validación de sexo, si se modifica `duracion_minutos` y/o `precio`, el sistema **informa y solicita confirmación previa** advirtiendo de que las citas ya concertadas conservarán su duración (`[fecha_hora_inicio, fecha_hora_fin]`) y su `precio_total` anteriores.
 - Botones: **Cancelar**, **Guardar** y opcionalmente **Borrar** (con la misma confirmación modal y aviso explícito si existen citas activas vigentes asociadas).
@@ -246,13 +246,13 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 - Botón superior derecho para crear nueva regla (`/admin/recordatorios/create`).
 - A la derecha de cada fila, **tres botones de acción**:
   1. **Activar / Desactivar:** alterna `activo` sin perder la configuración, deteniendo o reanudando su aplicación por el planificador (*Cron / Laravel Scheduler*).
-  2. **Editar:** abre `/admin/recordatorios/{reglaRecordatorio}`.
+  2. **Editar:** abre `/admin/recordatorios/{reglaRecordatorio}/edit`.
   3. **Borrar:** previa confirmación modal, ejecuta borrado físico en `REGLAS_RECORDATORIOS` (preservando intacto el histórico en `RECORDATORIOS_ENVIADOS` gracias a `ON DELETE SET NULL`).
 
 ## Vista 7.1: `/admin/recordatorios/create` — Alta de regla de recordatorio
 - Campos: `minutos_antelacion` (entero positivo `> 0`, único entre las reglas existentes, con apoyo visual en horas/minutos) y `activo` (booleano, `true` por defecto). Feedback claro sin resetear el formulario. Botones: **Cancelar** y **Guardar**.
 
-## Vista 7.2: `/admin/recordatorios/{reglaRecordatorio}` — Edición (y borrado) de regla de recordatorio
+## Vista 7.2: `/admin/recordatorios/{reglaRecordatorio}/edit` — Edición (y borrado) de regla de recordatorio
 - Permite modificar `minutos_antelacion` (excluyendo la propia regla en la unicidad) y `activo`. Los cambios aplican a futuras ejecuciones del planificador (sin reenviar recordatorios ya registrados en `RECORDATORIOS_ENVIADOS`). Botones: **Cancelar**, **Guardar** y opcionalmente **Borrar**.
 
 ---
@@ -298,7 +298,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 
 # PARTE II — ENDPOINTS A IMPLEMENTAR
 
-*(Rutas orientativas sujetas al enrutado final de la fase de implementación. **Todas las rutas se registran en `routes/web.php` bajo el prefijo `/admin`** con middleware `web`, `auth` y verificación estricta de `USUARIOS.rol = 'administradora'`, protección CSRF en todas las operaciones de escritura y **Route Model Binding** donde corresponda. El inicio/cierre de sesión y la recuperación de contraseña reutilizan los endpoints compartidos `/login`, `POST /logout` y `/recuperacion/*` documentados en `rutas_publicas.md`).*
+*(Rutas alineadas con las convenciones estándar de **`Route::resource` en Laravel** —formularios de edición en `GET /admin/{recurso}/{param}/edit` con `->except(['show'])` en `servicios`, `horario-semanal`, `excepciones-agenda` y `recordatorios`; `->except(['show', 'destroy'])` en `clientes`; `->only(['index', 'create', 'store', 'show', 'update'])` en `citas` manteniendo `show` en `GET /admin/citas/{cita}` para detalle, notas y anulación; y rutas explícitas en `/admin/mi-cuenta`—. **Todas las rutas se registran en `routes/web.php` bajo el prefijo `/admin`** con middleware `web`, `auth` y verificación estricta de `USUARIOS.rol = 'administradora'`, protección CSRF en todas las operaciones de escritura y **Route Model Binding** donde corresponda. El inicio/cierre de sesión y la recuperación de contraseña reutilizan los endpoints compartidos `/login`, `POST /logout` y `/recuperacion/*` documentados en `rutas_publicas.md`).*
 
 ## A) Endpoints de Vistas (HTML) y Redirección de Entrada
 
@@ -339,7 +339,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 - **Acceso:** Administradora autenticada. *(Sin parámetros de query string para precarga de tutor).*
 - **Respuesta:** Renderiza la **Vista 2.1**, inyectando el listado de tutores titulares elegibles (`rol = 'cliente'`, `tutor_id IS NULL`, `deleted_at IS NULL`).
 
-### 7. `GET /admin/clientes/{usuario}`
+### 7. `GET /admin/clientes/{usuario}/edit`
 - **Acceso:** Administradora autenticada (*Route Model Binding* `Usuario $usuario`).
 - **Validaciones en servidor:** comprueba que `$usuario->rol === 'cliente'` y `$usuario->deleted_at === null` (`404` en caso contrario).
 - **Respuesta:** Renderiza la **Vista 2.2** con los datos del cliente (excluyendo `password` y `remember_token`), sus dependientes vinculados (si es titular) y el listado de tutores titulares elegibles.
@@ -353,7 +353,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 - **Parámetros opcionales (query — posibilidad orientativa en Blade + JS):** `dia_semana`, `hora_inicio`, `hora_fin` (procedentes del hueco `+` pulsado en la Vista 3).
 - **Respuesta:** Renderiza la **Vista 3.1** con el día (y franja sugerida) precargados.
 
-### 10. `GET /admin/horario-semanal/{horarioSemanal}`
+### 10. `GET /admin/horario-semanal/{horarioSemanal}/edit`
 - **Acceso:** Administradora autenticada (*Route Model Binding* `HorarioSemanal $horarioSemanal`).
 - **Respuesta:** Renderiza la **Vista 3.2** con el formulario de edición y opción de borrado del tramo.
 
@@ -365,7 +365,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 - **Acceso:** Administradora autenticada.
 - **Respuesta:** Renderiza la **Vista 4.1**.
 
-### 13. `GET /admin/excepciones-agenda/{excepcionAgenda}`
+### 13. `GET /admin/excepciones-agenda/{excepcionAgenda}/edit`
 - **Acceso:** Administradora autenticada (*Route Model Binding* `ExcepcionAgenda $excepcionAgenda`).
 - **Respuesta:** Renderiza la **Vista 4.2**.
 
@@ -377,7 +377,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 - **Acceso:** Administradora autenticada.
 - **Respuesta:** Renderiza la **Vista 5.1**.
 
-### 16. `GET /admin/servicios/{servicio}`
+### 16. `GET /admin/servicios/{servicio}/edit`
 - **Acceso:** Administradora autenticada (*Route Model Binding* `Servicio $servicio`; `404` automático si `deleted_at IS NOT NULL`).
 - **Respuesta:** Renderiza la **Vista 5.2**.
 
@@ -398,7 +398,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 - **Acceso:** Administradora autenticada.
 - **Respuesta:** Renderiza la **Vista 7.1**.
 
-### 21. `GET /admin/recordatorios/{reglaRecordatorio}`
+### 21. `GET /admin/recordatorios/{reglaRecordatorio}/edit`
 - **Acceso:** Administradora autenticada (*Route Model Binding* `ReglaRecordatorio $reglaRecordatorio`).
 - **Respuesta:** Renderiza la **Vista 7.2**.
 
