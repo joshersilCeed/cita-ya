@@ -2,6 +2,7 @@
     use Illuminate\Support\Carbon;
 
     $tz = 'Europe/Madrid';
+    $ahora = Carbon::now($tz);
     $semanaParam = request()->query('semana');
     try {
         $baseDate = is_string($semanaParam) && $semanaParam !== ''
@@ -88,6 +89,10 @@
             {{ __('messages.citas.legend_appointment') }}
         </span>
         <span class="inline-flex items-center gap-1.5">
+            <span class="h-3 w-3 rounded border border-neutral-300 bg-neutral-100" aria-hidden="true"></span>
+            {{ __('messages.citas.legend_past_appointment') }}
+        </span>
+        <span class="inline-flex items-center gap-1.5">
             <span class="h-3 w-3 rounded border border-neutral-400 bg-neutral-200" aria-hidden="true"></span>
             {{ __('messages.citas.legend_closing') }}
         </span>
@@ -135,14 +140,20 @@
                     @endforeach
 
                     @foreach ($citasDia as $cita)
+                        @php
+                            $esPasada = Carbon::parse($cita['fecha_hora_fin'], $tz)->lte($ahora);
+                        @endphp
                         <a
                             href="{{ route('admin.citas.show', $cita['id']) }}"
-                            class="block rounded border border-neutral-800 bg-neutral-900 px-2 py-1.5 text-white transition hover:bg-neutral-700"
+                            class="block rounded border px-2 py-1.5 transition {{ $esPasada ? 'border-neutral-300 bg-neutral-100 text-neutral-600 hover:bg-neutral-200' : 'border-neutral-800 bg-neutral-900 text-white hover:bg-neutral-700' }}"
                         >
                             <p class="font-semibold">
                                 {{ substr($cita['fecha_hora_inicio'], 11, 5) }} – {{ substr($cita['fecha_hora_fin'], 11, 5) }}
                             </p>
-                            <p class="truncate text-neutral-200">{{ $cita['cliente']['nombre'] }}</p>
+                            <p class="truncate {{ $esPasada ? 'text-neutral-500' : 'text-neutral-200' }}">{{ $cita['cliente']['nombre'] }}</p>
+                            @if ($esPasada)
+                                <p class="mt-0.5 text-[11px] text-neutral-500">{{ __('messages.estados.finalizada') }}</p>
+                            @endif
                         </a>
                     @endforeach
 
@@ -181,25 +192,29 @@
                             @php
                                 $inicioCita = Carbon::parse($cita['fecha_hora_inicio'], $tz);
                                 $finCita = Carbon::parse($cita['fecha_hora_fin'], $tz);
+                                $esPasada = $finCita->lte($ahora);
                             @endphp
-                            <tr class="hover:bg-neutral-50">
-                                <td class="whitespace-nowrap px-4 py-3 text-neutral-900">
+                            <tr class="{{ $esPasada ? 'bg-neutral-50/70 text-neutral-500 hover:bg-neutral-100' : 'hover:bg-neutral-50' }}">
+                                <td class="whitespace-nowrap px-4 py-3 {{ $esPasada ? 'text-neutral-600' : 'text-neutral-900' }}">
                                     {{ $inicioCita->format('d/m/Y') }}
                                     <span class="block text-xs text-neutral-500">{{ $inicioCita->format('H:i') }} – {{ $finCita->format('H:i') }}</span>
+                                    @if ($esPasada)
+                                        <x-status-badge value="finalizada" class="mt-1" />
+                                    @endif
                                 </td>
                                 <td class="px-4 py-3">
-                                    <p class="font-medium text-neutral-900">{{ $cita['cliente']['nombre'] }}</p>
+                                    <p class="font-medium {{ $esPasada ? 'text-neutral-600' : 'text-neutral-900' }}">{{ $cita['cliente']['nombre'] }}</p>
                                     @if ($cita['cliente']['sin_cuenta'])
                                         <x-status-badge value="sin_cuenta" class="mt-1" />
                                     @endif
                                 </td>
-                                <td class="px-4 py-3 text-neutral-700">
+                                <td class="px-4 py-3 {{ $esPasada ? 'text-neutral-500' : 'text-neutral-700' }}">
                                     {{ implode(', ', array_column($cita['servicios'], 'nombre_mostrar')) ?: __('messages.labels.no_value') }}
                                 </td>
-                                <td class="whitespace-nowrap px-4 py-3 text-neutral-700">
+                                <td class="whitespace-nowrap px-4 py-3 {{ $esPasada ? 'text-neutral-500' : 'text-neutral-700' }}">
                                     {{ __('messages.labels.minutes_abbr', ['min' => $cita['duracion_total']]) }}
                                 </td>
-                                <td class="whitespace-nowrap px-4 py-3 font-medium text-neutral-900">
+                                <td class="whitespace-nowrap px-4 py-3 font-medium {{ $esPasada ? 'text-neutral-600' : 'text-neutral-900' }}">
                                     {{ number_format((float) $cita['precio_total'], 2, ',', '.') }} {{ $simboloMoneda((string) $cita['moneda']) }}
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3 text-right">

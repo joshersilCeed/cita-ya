@@ -117,6 +117,7 @@ return [
     'estados.pendiente_activacion' => 'Pendiente de activación',
     'estados.sin_acceso' => 'Sin acceso',
     'estados.activa' => 'Activa',
+    'estados.finalizada' => 'Finalizada',
     'estados.cancelada' => 'Cancelada',
     'estados.apertura' => 'Apertura',
     'estados.cierre' => 'Cierre',
@@ -206,6 +207,7 @@ return [
     'citas.legend_opening' => 'Apertura excepcional',
     'citas.legend_closing' => 'Cierre',
     'citas.legend_appointment' => 'Cita activa',
+    'citas.legend_past_appointment' => 'Cita finalizada',
     'citas.more_active_note' => 'Se muestran las citas activas de la semana seleccionada. Navega entre semanas para revisar todo el histórico mock.',
 
     // Admin: Clientes (/admin/clientes y /admin/clientes/{cliente}/edit)

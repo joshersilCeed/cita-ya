@@ -41,6 +41,7 @@ class StatusBadge extends Component
         return match ($this->value) {
             'activo', 'activa', 'apertura' => 'border-neutral-800 bg-neutral-900 text-white',
             'pendiente_activacion' => 'border-neutral-400 bg-neutral-100 text-neutral-800',
+            'finalizada' => 'border-neutral-300 bg-neutral-100 text-neutral-500',
             'sin_acceso', 'cancelada', 'cierre' => 'border-neutral-300 bg-white text-neutral-600',
             default => 'border-neutral-300 bg-neutral-50 text-neutral-700',
         };

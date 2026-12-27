@@ -34,7 +34,12 @@
                 <h2 id="resumen-reserva-heading" class="text-base font-semibold text-neutral-900">
                     {{ __('messages.citas.section_summary') }}
                 </h2>
-                <x-status-badge :value="$cita['estado']" />
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <x-status-badge :value="$cita['estado']" />
+                    @if ($cita['estado'] === 'activa' && $fin->lte($ahora))
+                        <x-status-badge value="finalizada" />
+                    @endif
+                </div>
             </div>
 
             <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
