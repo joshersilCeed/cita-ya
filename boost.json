@@ -13,6 +13,7 @@
         "tailwindcss-development",
         "peladonpe-laravel-boilerplate",
         "peladonpe-laravel-controllers-mock",
-        "peladonpe-laravel-datos-mock"
+        "peladonpe-laravel-datos-mock",
+        "peladonpe-laravel-views-mock"
     ]
 }
