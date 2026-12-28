@@ -1,0 +1,22 @@
+<IfModule mod_negotiation.c>
+    Options -Indexes
+</IfModule>
+
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Permitir renovación automática de SSL (Let's Encrypt / AutoSSL)
+    RewriteCond %{REQUEST_URI} ^/\.well-known/ [NC]
+    RewriteRule ^ - [L]
+
+    # Bloquear acceso directo a dotfiles y archivos sensibles de la raíz
+    RewriteRule ^(\.|composer\.(json|lock)|package(-lock)?\.json|artisan|phpunit\.xml|phpstan\.neon) - [F,L,NC]
+
+    # Redirigir internamente a public/ evitando bucles
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
