@@ -15,6 +15,7 @@
         "peladonpe-laravel-boilerplate",
         "peladonpe-laravel-controllers-mock",
         "peladonpe-laravel-datos-mock",
+        "peladonpe-laravel-mock-a-bd",
         "peladonpe-laravel-views-mock"
     ]
 }

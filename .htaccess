@@ -1,9 +1,10 @@
-<IfModule mod_negotiation.c>
+    <IfModule mod_negotiation.c>
     Options -Indexes
+
 </IfModule>
 
 <FilesMatch "^\.">
-    Require all denied
+Require all denied
 </FilesMatch>
 
 <IfModule mod_rewrite.c>
@@ -19,4 +20,5 @@
     # Redirigir internamente a public/ evitando bucles
     RewriteCond %{REQUEST_URI} !^/public/
     RewriteRule ^(.*)$ public/$1 [L]
+
 </IfModule>
