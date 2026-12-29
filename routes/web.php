@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Route;
 // TODO: Al activar los controladores Eloquent, actualizar en todas las vistas
 // afectadas el atributo `nombre` -> `name` del modelo User (mapeado desde el
 // mock a la columna estándar `name` de Laravel).
+// TODO: Pendiente de implementar Admin\CitaController y AgendaController
+// cuando se migre la tabla pivote de citas y servicios (mock-cita-servicio.php).
 // ============================================================================
 
 // Rutas públicas

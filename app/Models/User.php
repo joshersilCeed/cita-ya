@@ -56,4 +56,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(self::class, 'tutor_id');
     }
+
+    /**
+     * Get the appointments booked for this user.
+     *
+     * @return HasMany<Cita, $this>
+     */
+    public function citas(): HasMany
+    {
+        return $this->hasMany(Cita::class, 'usuario_id');
+    }
 }

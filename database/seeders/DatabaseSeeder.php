@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             ExcepcionAgendaSeeder::class,
             ServicioSeeder::class,
             UserSeeder::class,
+            CitaSeeder::class,
         ]);
     }
 }
