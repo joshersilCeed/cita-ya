@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             ServicioSeeder::class,
             UserSeeder::class,
             CitaSeeder::class,
+            CitaServicioSeeder::class,
         ]);
     }
 }

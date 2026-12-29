@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Fillable([
     'fecha_hora_inicio',
@@ -51,5 +52,15 @@ class Cita extends Model
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'usuario_id');
+    }
+
+    /**
+     * Get the services included in this appointment (preserving soft-deleted services for active/historical records).
+     *
+     * @return BelongsToMany<Servicio, $this>
+     */
+    public function servicios(): BelongsToMany
+    {
+        return $this->belongsToMany(Servicio::class)->withTrashed();
     }
 }

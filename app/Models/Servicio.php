@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable(['nombre', 'sexo_aplicable', 'duracion_minutos', 'precio', 'descripcion'])]
@@ -27,5 +28,15 @@ class Servicio extends Model
             'precio' => 'decimal:2',
             'deleted_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Get the appointments that include this service.
+     *
+     * @return BelongsToMany<Cita, $this>
+     */
+    public function citas(): BelongsToMany
+    {
+        return $this->belongsToMany(Cita::class);
     }
 }
