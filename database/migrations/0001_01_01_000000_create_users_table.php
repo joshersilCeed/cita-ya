@@ -14,11 +14,23 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
+            $table->string('email')->nullable();
+            $table->string('password')->nullable();
+            $table->enum('rol', ['administradora', 'cliente']);
+            $table->enum('estado', ['sin_acceso', 'pendiente_activacion', 'activo']);
+            $table->boolean('bloqueado')->default(false);
+            $table->dateTime('fecha_hora_registro');
+            $table->string('telefono', 20)->nullable();
+            $table->enum('sexo', ['hombre', 'mujer']);
+            $table->text('notas')->nullable();
             $table->rememberToken();
-            $table->timestamps();
+            $table->dateTime('fecha_hora_consentimiento')->nullable();
+            $table->softDeletes();
+            $table->foreignId('tutor_id')
+                ->nullable()
+                ->constrained('users')
+                ->cascadeOnUpdate()
+                ->nullOnDelete();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
