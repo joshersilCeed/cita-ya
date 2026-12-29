@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             ConfiguracionSeeder::class,
             HorarioSemanalSeeder::class,
             ExcepcionAgendaSeeder::class,
+            ServicioSeeder::class,
         ]);
 
         User::factory()->create([
