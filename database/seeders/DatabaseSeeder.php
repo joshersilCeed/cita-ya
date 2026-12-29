@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             ConfiguracionSeeder::class,
             HorarioSemanalSeeder::class,
+            ExcepcionAgendaSeeder::class,
         ]);
 
         User::factory()->create([
