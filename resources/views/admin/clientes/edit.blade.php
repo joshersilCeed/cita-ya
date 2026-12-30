@@ -1,16 +1,13 @@
 @php
-    use Illuminate\Support\Carbon;
-
-    $tz = 'Europe/Madrid';
-    $registro = Carbon::parse($cliente['fecha_hora_registro'], $tz);
-    $consentimiento = $cliente['fecha_hora_consentimiento']
-        ? Carbon::parse($cliente['fecha_hora_consentimiento'], $tz)->format('d/m/Y H:i')
+    $registro = $cliente->fecha_hora_registro;
+    $consentimiento = $cliente->fecha_hora_consentimiento
+        ? $cliente->fecha_hora_consentimiento->format('d/m/Y H:i')
         : __('messages.labels.no_value');
 @endphp
 
-<x-layout :title="__('messages.clientes.edit_title', ['nombre' => $cliente['nombre']])" area="admin">
+<x-layout :title="__('messages.clientes.edit_title', ['nombre' => $cliente->name])" area="admin">
     <x-page-header
-        :title="__('messages.clientes.edit_title', ['nombre' => $cliente['nombre']])"
+        :title="__('messages.clientes.edit_title', ['nombre' => $cliente->name])"
         :subtitle="__('messages.clientes.edit_subtitle')"
     >
         <a
@@ -26,7 +23,7 @@
             {{ __('messages.clientes.privacy_notice') }}
         </div>
 
-        @if (empty($cliente['email']))
+        @if (empty($cliente->email))
             <div class="rounded-md border border-neutral-300 bg-white px-4 py-3 text-xs text-neutral-800">
                 {{ __('messages.clientes.no_email_notice') }}
             </div>
@@ -49,7 +46,7 @@
                         id="clienteNombre"
                         type="text"
                         disabled
-                        value="{{ $cliente['nombre'] }}"
+                        value="{{ $cliente->name }}"
                         class="w-full rounded-md border border-neutral-300 bg-neutral-50 text-sm text-neutral-900"
                     >
                 </div>
@@ -63,8 +60,8 @@
                         disabled
                         class="w-full rounded-md border border-neutral-300 bg-neutral-50 text-sm text-neutral-900"
                     >
-                        <option value="mujer" @selected($cliente['sexo'] === 'mujer')>{{ __('messages.estados.mujer') }}</option>
-                        <option value="hombre" @selected($cliente['sexo'] === 'hombre')>{{ __('messages.estados.hombre') }}</option>
+                        <option value="mujer" @selected($cliente->sexo === 'mujer')>{{ __('messages.estados.mujer') }}</option>
+                        <option value="hombre" @selected($cliente->sexo === 'hombre')>{{ __('messages.estados.hombre') }}</option>
                     </select>
                 </div>
 
@@ -77,7 +74,7 @@
                         id="clienteEmail"
                         type="email"
                         disabled
-                        value="{{ $cliente['email'] ?? '' }}"
+                        value="{{ $cliente->email ?? '' }}"
                         placeholder="{{ __('messages.labels.no_value') }}"
                         class="w-full rounded-md border border-neutral-300 bg-neutral-50 text-sm text-neutral-900"
                     >
@@ -92,7 +89,7 @@
                         id="clienteTelefono"
                         type="tel"
                         disabled
-                        value="{{ $cliente['telefono'] ?? '' }}"
+                        value="{{ $cliente->telefono ?? '' }}"
                         placeholder="{{ __('messages.labels.no_value') }}"
                         class="w-full rounded-md border border-neutral-300 bg-neutral-50 text-sm text-neutral-900"
                     >
@@ -107,7 +104,7 @@
                         rows="4"
                         disabled
                         class="w-full rounded-md border border-neutral-300 bg-neutral-50 text-sm text-neutral-900"
-                    >{{ $cliente['notas'] ?? '' }}</textarea>
+                    >{{ $cliente->notas ?? '' }}</textarea>
                 </div>
             </div>
 
@@ -138,15 +135,15 @@
             <dl class="space-y-3 text-sm">
                 <div>
                     <dt class="text-xs font-medium text-neutral-500">{{ __('messages.labels.id') }}</dt>
-                    <dd class="mt-0.5 font-medium text-neutral-900">#{{ $cliente['id'] }}</dd>
+                    <dd class="mt-0.5 font-medium text-neutral-900">#{{ $cliente->id }}</dd>
                 </div>
                 <div>
                     <dt class="text-xs font-medium text-neutral-500">{{ __('messages.labels.rol') }}</dt>
-                    <dd class="mt-0.5 text-neutral-900">{{ __('messages.estados.'.$cliente['rol']) }}</dd>
+                    <dd class="mt-0.5 text-neutral-900">{{ __('messages.estados.'.$cliente->rol) }}</dd>
                 </div>
                 <div>
                     <dt class="text-xs font-medium text-neutral-500">{{ __('messages.labels.estado') }}</dt>
-                    <dd class="mt-1"><x-status-badge :value="$cliente['estado']" /></dd>
+                    <dd class="mt-1"><x-status-badge :value="$cliente->estado" /></dd>
                 </div>
                 <div>
                     <dt class="text-xs font-medium text-neutral-500">{{ __('messages.labels.fecha_hora_registro') }}</dt>

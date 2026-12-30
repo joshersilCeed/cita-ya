@@ -1,9 +1,5 @@
 @php
-    $clientesLista = array_values($clientes);
-    usort(
-        $clientesLista,
-        static fn (array $a, array $b): int => strcmp($a['nombre'], $b['nombre'])
-    );
+    $clientesLista = $clientes->sortBy('name')->values();
 @endphp
 
 <x-layout :title="__('messages.clientes.title')" area="admin">
@@ -54,10 +50,10 @@
         data-singular="{{ __('messages.clientes.count_one') }}"
         data-plural="{{ __('messages.clientes.count_many') }}"
     >
-        {{ trans_choice('messages.clientes.count', count($clientesLista), ['count' => count($clientesLista)]) }}
+        {{ trans_choice('messages.clientes.count', $clientesLista->count(), ['count' => $clientesLista->count()]) }}
     </p>
 
-    @if (count($clientesLista) > 0)
+    @if ($clientesLista->isNotEmpty())
         <div class="overflow-x-auto rounded-md border border-neutral-200 bg-white">
             <table class="min-w-full divide-y divide-neutral-200 text-left text-sm">
                 <thead class="bg-neutral-50 text-xs font-semibold tracking-wide text-neutral-600 uppercase">
@@ -75,21 +71,21 @@
                     @foreach ($clientesLista as $cliente)
                         <tr
                             data-cliente-row
-                            data-estado="{{ $cliente['estado'] }}"
-                            data-search="{{ mb_strtolower($cliente['id'].' '.$cliente['nombre'].' '.($cliente['email'] ?? '').' '.($cliente['telefono'] ?? '')) }}"
+                            data-estado="{{ $cliente->estado }}"
+                            data-search="{{ mb_strtolower($cliente->id.' '.$cliente->name.' '.($cliente->email ?? '').' '.($cliente->telefono ?? '')) }}"
                             class="hover:bg-neutral-50"
                         >
-                            <td class="whitespace-nowrap px-4 py-3 text-neutral-500">#{{ $cliente['id'] }}</td>
-                            <td class="px-4 py-3 font-medium text-neutral-900">{{ $cliente['nombre'] }}</td>
-                            <td class="px-4 py-3 break-all text-neutral-700">{{ $cliente['email'] ?? __('messages.labels.no_value') }}</td>
-                            <td class="whitespace-nowrap px-4 py-3 text-neutral-700">{{ $cliente['telefono'] ?? __('messages.labels.no_value') }}</td>
-                            <td class="whitespace-nowrap px-4 py-3 text-neutral-700">{{ __('messages.estados.'.$cliente['sexo']) }}</td>
+                            <td class="whitespace-nowrap px-4 py-3 text-neutral-500">#{{ $cliente->id }}</td>
+                            <td class="px-4 py-3 font-medium text-neutral-900">{{ $cliente->name }}</td>
+                            <td class="px-4 py-3 break-all text-neutral-700">{{ $cliente->email ?? __('messages.labels.no_value') }}</td>
+                            <td class="whitespace-nowrap px-4 py-3 text-neutral-700">{{ $cliente->telefono ?? __('messages.labels.no_value') }}</td>
+                            <td class="whitespace-nowrap px-4 py-3 text-neutral-700">{{ __('messages.estados.'.$cliente->sexo) }}</td>
                             <td class="whitespace-nowrap px-4 py-3">
-                                <x-status-badge :value="$cliente['estado']" />
+                                <x-status-badge :value="$cliente->estado" />
                             </td>
                             <td class="whitespace-nowrap px-4 py-3 text-right">
                                 <a
-                                    href="{{ route('admin.clientes.edit', $cliente['id']) }}"
+                                    href="{{ route('admin.clientes.edit', $cliente->id) }}"
                                     class="inline-flex rounded-md border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-800 hover:bg-neutral-100"
                                 >
                                     {{ __('messages.buttons.edit') }}

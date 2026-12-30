@@ -8,35 +8,31 @@
     $simboloMoneda = static fn (string $codigo): string => $codigo === 'USD' ? '$' : '€';
 
     // Filtrar únicamente citas activas vigentes (fecha_hora_fin > ahora) y ordenarlas cronológicamente
-    $citasVigentes = array_values(array_filter(
-        $citasActivasUsuario,
-        static fn (array $cita): bool => Carbon::parse($cita['fecha_hora_fin'], $tz)->gt($ahora)
-    ));
-    usort(
-        $citasVigentes,
-        static fn (array $a, array $b): int => strcmp($a['fecha_hora_inicio'], $b['fecha_hora_inicio'])
-    );
+    $citasVigentes = $citasActivasUsuario
+        ->filter(static fn ($cita): bool => $cita->fecha_hora_fin->copy()->shiftTimezone($tz)->gt($ahora))
+        ->sortBy(static fn ($cita): string => $cita->fecha_hora_inicio->format('Y-m-d H:i:s'))
+        ->values();
 
     // Datos de la semana actual para la rama sin citas activas (FR-029)
     $inicioSemana = $ahora->copy()->startOfWeek(Carbon::MONDAY);
     $diasMap = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
     $horariosPorDia = array_fill_keys($diasMap, []);
     foreach ($horarios as $tramo) {
-        if (array_key_exists($tramo['dia_semana'], $horariosPorDia)) {
-            $horariosPorDia[$tramo['dia_semana']][] = $tramo;
+        if (array_key_exists($tramo->dia_semana, $horariosPorDia)) {
+            $horariosPorDia[$tramo->dia_semana][] = $tramo;
         }
     }
     $fechaLimite = $ahora->copy()->addDays((int) $configuracion['dias_max_antelacion_reserva'])->endOfDay();
-    $serviciosLista = array_values($servicios);
+    $serviciosLista = $servicios;
 @endphp
 
 <x-layout :title="__('messages.agenda.title')" area="public">
     <x-page-header
         :title="__('messages.agenda.title')"
-        :subtitle="__('messages.agenda.greeting', ['nombre' => $cliente['nombre']])"
+        :subtitle="__('messages.agenda.greeting', ['nombre' => $cliente['name']])"
     />
 
-    @if (count($citasVigentes) > 0)
+    @if ($citasVigentes->isNotEmpty())
         {{-- Rama FR-030: clienta con una o varias citas activas vigentes --}}
         <section aria-labelledby="citas-activas-heading" class="space-y-4">
             <div class="rounded-md border border-neutral-200 bg-white p-4 sm:p-5">
@@ -51,7 +47,7 @@
                     </div>
                     <x-status-badge
                         value="activa"
-                        :label="trans_choice('messages.agenda.active_count', count($citasVigentes), ['count' => count($citasVigentes)])"
+                        :label="trans_choice('messages.agenda.active_count', $citasVigentes->count(), ['count' => $citasVigentes->count()])"
                     />
                 </div>
             </div>
@@ -59,13 +55,14 @@
             <div class="space-y-4">
                 @foreach ($citasVigentes as $cita)
                     @php
-                        $inicio = Carbon::parse($cita['fecha_hora_inicio'], $tz);
-                        $fin = Carbon::parse($cita['fecha_hora_fin'], $tz);
+                        $inicio = $cita->fecha_hora_inicio->copy()->shiftTimezone($tz);
+                        $fin = $cita->fecha_hora_fin->copy()->shiftTimezone($tz);
                         $minutosHastaInicio = (int) $ahora->diffInMinutes($inicio, false);
                         $yaIniciada = $inicio->lte($ahora);
                         $margenCancelacion = (int) $configuracion['minutos_antelacion_cancelacion'];
                         $cancelable = ! $yaIniciada && ($margenCancelacion === 0 || $minutosHastaInicio >= $margenCancelacion);
-                        $monedaCita = (string) ($cita['moneda'] ?? $monedaConfig);
+                        $monedaCita = (string) ($cita->moneda ?? $monedaConfig);
+                        $duracionTotal = (int) $cita->servicios->sum('duracion_minutos');
                     @endphp
 
                     <article class="rounded-md border border-neutral-200 bg-white p-4 shadow-xs sm:p-5">
@@ -79,7 +76,7 @@
                                 </div>
                                 <p class="text-sm text-neutral-600">
                                     {{ __('messages.labels.duracion_total') }}:
-                                    {{ __('messages.labels.minutes_abbr', ['min' => $cita['duracion_total']]) }}
+                                    {{ __('messages.labels.minutes_abbr', ['min' => $duracionTotal]) }}
                                 </p>
                             </div>
 
@@ -87,7 +84,7 @@
                                 <div class="text-left sm:text-right">
                                     <p class="text-xs text-neutral-500">{{ __('messages.labels.precio_total') }}</p>
                                     <p class="text-lg font-bold text-neutral-900">
-                                        {{ number_format((float) $cita['precio_total'], 2, ',', '.') }} {{ $simboloMoneda($monedaCita) }}
+                                        {{ number_format((float) $cita->precio_total, 2, ',', '.') }} {{ $simboloMoneda($monedaCita) }}
                                     </p>
                                 </div>
                             @endif
@@ -98,11 +95,11 @@
                                 {{ __('messages.labels.servicios') }}
                             </p>
                             <ul class="mt-2 space-y-1">
-                                @foreach ($cita['servicios'] as $servicio)
+                                @foreach ($cita->servicios as $servicio)
                                     <li class="flex items-center justify-between gap-2 text-sm text-neutral-800">
-                                        <span>{{ $servicio['nombre'] }}</span>
+                                        <span>{{ $servicio->nombre }}</span>
                                         <span class="shrink-0 text-xs text-neutral-500">
-                                            {{ __('messages.labels.minutes_abbr', ['min' => $servicio['duracion_minutos']]) }}
+                                            {{ __('messages.labels.minutes_abbr', ['min' => $servicio->duracion_minutos]) }}
                                         </span>
                                     </li>
                                 @endforeach
@@ -173,14 +170,12 @@
                         $tramosDia = $horariosPorDia[$claveDia] ?? [];
                         $esPasado = $diaFecha->copy()->endOfDay()->lt($ahora);
                         $fueraHorizonte = $diaFecha->copy()->startOfDay()->gt($fechaLimite);
-                        $excepcionesDia = array_filter(
-                            $excepciones,
-                            static fn (array $exc): bool => substr($exc['fecha_hora_inicio'], 0, 10) <= $fechaIso
-                                && substr($exc['fecha_hora_fin'], 0, 10) >= $fechaIso
+                        $excepcionesDia = $excepciones->filter(
+                            static fn ($exc): bool => $exc->fecha_hora_inicio->format('Y-m-d') <= $fechaIso
+                                && $exc->fecha_hora_fin->format('Y-m-d') >= $fechaIso
                         );
-                        $ocupadosDia = array_filter(
-                            $tramosOcupados,
-                            static fn (array $tramo): bool => substr($tramo['fecha_hora_inicio'], 0, 10) === $fechaIso
+                        $ocupadosDia = $tramosOcupados->filter(
+                            static fn ($tramo): bool => $tramo->fecha_hora_inicio->format('Y-m-d') === $fechaIso
                         );
                     @endphp
 
@@ -194,7 +189,7 @@
                             @forelse ($tramosDia as $tramo)
                                 <div class="rounded border border-neutral-200 bg-neutral-50 px-2 py-1.5 text-neutral-800">
                                     <p class="font-medium">
-                                        {{ substr($tramo['hora_inicio'], 0, 5) }} – {{ substr($tramo['hora_fin'], 0, 5) }}
+                                        {{ substr($tramo->hora_inicio, 0, 5) }} – {{ substr($tramo->hora_fin, 0, 5) }}
                                     </p>
                                     <p class="text-neutral-500">{{ __('messages.agenda.free_slot') }}</p>
                                 </div>
@@ -204,15 +199,15 @@
 
                             @foreach ($excepcionesDia as $exc)
                                 <div class="rounded border border-neutral-300 bg-neutral-100 px-2 py-1 text-neutral-700">
-                                    <x-status-badge :value="$exc['tipo']" class="mb-1" />
-                                    <p>{{ substr($exc['fecha_hora_inicio'], 11, 5) }} – {{ substr($exc['fecha_hora_fin'], 11, 5) }}</p>
+                                    <x-status-badge :value="$exc->tipo" class="mb-1" />
+                                    <p>{{ $exc->fecha_hora_inicio->format('H:i') }} – {{ $exc->fecha_hora_fin->format('H:i') }}</p>
                                 </div>
                             @endforeach
 
                             @foreach ($ocupadosDia as $ocupado)
                                 <div class="rounded border border-neutral-400 bg-neutral-200 px-2 py-1 text-neutral-800">
                                     <p class="font-medium">{{ __('messages.agenda.occupied') }}</p>
-                                    <p>{{ substr($ocupado['fecha_hora_inicio'], 11, 5) }} – {{ substr($ocupado['fecha_hora_fin'], 11, 5) }}</p>
+                                    <p>{{ $ocupado->fecha_hora_inicio->format('H:i') }} – {{ $ocupado->fecha_hora_fin->format('H:i') }}</p>
                                 </div>
                             @endforeach
                         </div>
@@ -253,25 +248,25 @@
                 @forelse ($serviciosLista as $servicio)
                     <div
                         data-service-card
-                        data-search="{{ mb_strtolower($servicio['nombre'].' '.($servicio['descripcion'] ?? '')) }}"
+                        data-search="{{ mb_strtolower($servicio->nombre.' '.($servicio->descripcion ?? '')) }}"
                         class="flex flex-col justify-between gap-2 rounded-md border border-neutral-200 bg-neutral-50 p-3"
                     >
                         <div>
                             <div class="flex flex-wrap items-start justify-between gap-2">
-                                <h3 class="text-sm font-semibold text-neutral-900">{{ $servicio['nombre'] }}</h3>
+                                <h3 class="text-sm font-semibold text-neutral-900">{{ $servicio->nombre }}</h3>
                                 <span class="text-xs font-medium text-neutral-600">
-                                    {{ __('messages.labels.minutes_abbr', ['min' => $servicio['duracion_minutos']]) }}
+                                    {{ __('messages.labels.minutes_abbr', ['min' => $servicio->duracion_minutos]) }}
                                 </span>
                             </div>
-                            @if (! empty($servicio['descripcion']))
-                                <p class="mt-1 text-xs text-neutral-600">{{ $servicio['descripcion'] }}</p>
+                            @if (! empty($servicio->descripcion))
+                                <p class="mt-1 text-xs text-neutral-600">{{ $servicio->descripcion }}</p>
                             @endif
                         </div>
 
                         <div class="flex items-center justify-between gap-2 pt-1">
                             @if ($mostrarPrecio)
                                 <span class="text-sm font-semibold text-neutral-900">
-                                    {{ number_format((float) $servicio['precio'], 2, ',', '.') }} {{ $simboloMoneda($monedaConfig) }}
+                                    {{ number_format((float) $servicio->precio, 2, ',', '.') }} {{ $simboloMoneda($monedaConfig) }}
                                 </span>
                             @else
                                 <span></span>

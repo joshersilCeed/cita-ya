@@ -1,7 +1,7 @@
 @php
-    $horaInicio = substr($horarioSemanal['hora_inicio'], 0, 5);
-    $horaFin = substr($horarioSemanal['hora_fin'], 0, 5);
-    $diaLabel = __('messages.dias.'.$horarioSemanal['dia_semana']);
+    $horaInicio = substr($horarioSemanal->hora_inicio, 0, 5);
+    $horaFin = substr($horarioSemanal->hora_fin, 0, 5);
+    $diaLabel = __('messages.dias.'.$horarioSemanal->dia_semana);
 @endphp
 
 <x-layout :title="__('messages.horario.edit_title')" area="admin">

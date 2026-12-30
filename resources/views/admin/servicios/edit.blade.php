@@ -1,6 +1,6 @@
-<x-layout :title="__('messages.servicios.edit_title', ['nombre' => $servicio['nombre']])" area="admin">
+<x-layout :title="__('messages.servicios.edit_title', ['nombre' => $servicio->nombre])" area="admin">
     <x-page-header
-        :title="__('messages.servicios.edit_title', ['nombre' => $servicio['nombre']])"
+        :title="__('messages.servicios.edit_title', ['nombre' => $servicio->nombre])"
         :subtitle="__('messages.servicios.edit_subtitle')"
     >
         <a
@@ -18,9 +18,9 @@
     <section aria-labelledby="servicio-form-heading" class="max-w-2xl rounded-md border border-neutral-200 bg-white p-4 sm:p-5">
         <div class="mb-4 flex items-center justify-between gap-2">
             <h2 id="servicio-form-heading" class="text-base font-semibold text-neutral-900">
-                #{{ $servicio['id'] }} · {{ $servicio['nombre'] }}
+                #{{ $servicio->id }} · {{ $servicio->nombre }}
             </h2>
-            <x-status-badge :value="$servicio['sexo_aplicable']" />
+            <x-status-badge :value="$servicio->sexo_aplicable" />
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -32,7 +32,7 @@
                     id="servicioNombre"
                     type="text"
                     disabled
-                    value="{{ $servicio['nombre'] }}"
+                    value="{{ $servicio->nombre }}"
                     class="w-full rounded-md border border-neutral-300 bg-neutral-50 text-sm text-neutral-900"
                 >
             </div>
@@ -46,9 +46,9 @@
                     disabled
                     class="w-full rounded-md border border-neutral-300 bg-neutral-50 text-sm text-neutral-900"
                 >
-                    <option value="mujer" @selected($servicio['sexo_aplicable'] === 'mujer')>{{ __('messages.estados.mujer') }}</option>
-                    <option value="hombre" @selected($servicio['sexo_aplicable'] === 'hombre')>{{ __('messages.estados.hombre') }}</option>
-                    <option value="ambos" @selected($servicio['sexo_aplicable'] === 'ambos')>{{ __('messages.estados.ambos') }}</option>
+                    <option value="mujer" @selected($servicio->sexo_aplicable === 'mujer')>{{ __('messages.estados.mujer') }}</option>
+                    <option value="hombre" @selected($servicio->sexo_aplicable === 'hombre')>{{ __('messages.estados.hombre') }}</option>
+                    <option value="ambos" @selected($servicio->sexo_aplicable === 'ambos')>{{ __('messages.estados.ambos') }}</option>
                 </select>
             </div>
 
@@ -60,7 +60,7 @@
                     id="servicioDuracion"
                     type="number"
                     disabled
-                    value="{{ $servicio['duracion_minutos'] }}"
+                    value="{{ $servicio->duracion_minutos }}"
                     class="w-full rounded-md border border-neutral-300 bg-neutral-50 text-sm text-neutral-900"
                 >
             </div>
@@ -74,7 +74,7 @@
                     type="number"
                     step="0.01"
                     disabled
-                    value="{{ number_format((float) $servicio['precio'], 2, '.', '') }}"
+                    value="{{ number_format((float) $servicio->precio, 2, '.', '') }}"
                     class="w-full rounded-md border border-neutral-300 bg-neutral-50 text-sm text-neutral-900"
                 >
                 <p class="mt-1 text-xs text-neutral-500">
@@ -92,7 +92,7 @@
                     rows="3"
                     disabled
                     class="w-full rounded-md border border-neutral-300 bg-neutral-50 text-sm text-neutral-900"
-                >{{ $servicio['descripcion'] ?? '' }}</textarea>
+                >{{ $servicio->descripcion ?? '' }}</textarea>
             </div>
         </div>
 

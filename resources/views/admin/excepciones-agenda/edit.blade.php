@@ -1,9 +1,6 @@
 @php
-    use Illuminate\Support\Carbon;
-
-    $tz = 'Europe/Madrid';
-    $inicioInput = Carbon::parse($excepcionAgenda['fecha_hora_inicio'], $tz)->format('Y-m-d\TH:i');
-    $finInput = Carbon::parse($excepcionAgenda['fecha_hora_fin'], $tz)->format('Y-m-d\TH:i');
+    $inicioInput = $excepcionAgenda->fecha_hora_inicio->format('Y-m-d\TH:i');
+    $finInput = $excepcionAgenda->fecha_hora_fin->format('Y-m-d\TH:i');
 @endphp
 
 <x-layout :title="__('messages.excepciones.edit_title')" area="admin">
@@ -26,9 +23,9 @@
     <section aria-labelledby="excepcion-form-heading" class="max-w-2xl rounded-md border border-neutral-200 bg-white p-4 sm:p-5">
         <div class="mb-4 flex items-center justify-between gap-2">
             <h2 id="excepcion-form-heading" class="text-base font-semibold text-neutral-900">
-                #{{ $excepcionAgenda['id'] }}
+                #{{ $excepcionAgenda->id }}
             </h2>
-            <x-status-badge :value="$excepcionAgenda['tipo']" />
+            <x-status-badge :value="$excepcionAgenda->tipo" />
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -67,8 +64,8 @@
                     disabled
                     class="w-full rounded-md border border-neutral-300 bg-neutral-50 text-sm text-neutral-900"
                 >
-                    <option value="apertura" @selected($excepcionAgenda['tipo'] === 'apertura')>{{ __('messages.estados.apertura') }}</option>
-                    <option value="cierre" @selected($excepcionAgenda['tipo'] === 'cierre')>{{ __('messages.estados.cierre') }}</option>
+                    <option value="apertura" @selected($excepcionAgenda->tipo === 'apertura')>{{ __('messages.estados.apertura') }}</option>
+                    <option value="cierre" @selected($excepcionAgenda->tipo === 'cierre')>{{ __('messages.estados.cierre') }}</option>
                 </select>
             </div>
 
@@ -81,7 +78,7 @@
                     id="excepcionMotivo"
                     type="text"
                     disabled
-                    value="{{ $excepcionAgenda['motivo'] ?? '' }}"
+                    value="{{ $excepcionAgenda->motivo ?? '' }}"
                     placeholder="{{ __('messages.excepciones.no_motivo') }}"
                     class="w-full rounded-md border border-neutral-300 bg-neutral-50 text-sm text-neutral-900"
                 >

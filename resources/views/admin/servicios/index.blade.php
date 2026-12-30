@@ -1,9 +1,4 @@
 @php
-    $serviciosLista = array_values($servicios);
-    usort(
-        $serviciosLista,
-        static fn (array $a, array $b): int => strcmp($a['nombre'], $b['nombre'])
-    );
     $simboloMoneda = static fn (string $codigo): string => $codigo === 'USD' ? '$' : '€';
 @endphp
 
@@ -58,10 +53,10 @@
         data-singular="{{ __('messages.servicios.count_one') }}"
         data-plural="{{ __('messages.servicios.count_many') }}"
     >
-        {{ trans_choice('messages.servicios.count', count($serviciosLista), ['count' => count($serviciosLista)]) }}
+        {{ trans_choice('messages.servicios.count', $servicios->count(), ['count' => $servicios->count()]) }}
     </p>
 
-    @if (count($serviciosLista) > 0)
+    @if ($servicios->isNotEmpty())
         <div class="overflow-x-auto rounded-md border border-neutral-200 bg-white">
             <table class="min-w-full divide-y divide-neutral-200 text-left text-sm">
                 <thead class="bg-neutral-50 text-xs font-semibold tracking-wide text-neutral-600 uppercase">
@@ -75,30 +70,30 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-neutral-100">
-                    @foreach ($serviciosLista as $servicio)
+                    @foreach ($servicios as $servicio)
                         <tr
                             data-servicio-row
-                            data-sexo="{{ $servicio['sexo_aplicable'] }}"
-                            data-search="{{ mb_strtolower($servicio['nombre'].' '.($servicio['descripcion'] ?? '')) }}"
+                            data-sexo="{{ $servicio->sexo_aplicable }}"
+                            data-search="{{ mb_strtolower($servicio->nombre.' '.($servicio->descripcion ?? '')) }}"
                             class="hover:bg-neutral-50"
                         >
-                            <td class="whitespace-nowrap px-4 py-3 font-medium text-neutral-900">{{ $servicio['nombre'] }}</td>
+                            <td class="whitespace-nowrap px-4 py-3 font-medium text-neutral-900">{{ $servicio->nombre }}</td>
                             <td class="whitespace-nowrap px-4 py-3">
-                                <x-status-badge :value="$servicio['sexo_aplicable']" />
+                                <x-status-badge :value="$servicio->sexo_aplicable" />
                             </td>
                             <td class="whitespace-nowrap px-4 py-3 text-neutral-700">
-                                {{ __('messages.labels.minutes_abbr', ['min' => $servicio['duracion_minutos']]) }}
+                                {{ __('messages.labels.minutes_abbr', ['min' => $servicio->duracion_minutos]) }}
                             </td>
                             <td class="whitespace-nowrap px-4 py-3 font-medium text-neutral-900">
-                                {{ number_format((float) $servicio['precio'], 2, ',', '.') }} {{ $simboloMoneda((string) $moneda) }}
+                                {{ number_format((float) $servicio->precio, 2, ',', '.') }} {{ $simboloMoneda((string) $moneda) }}
                             </td>
                             <td class="max-w-xs px-4 py-3 text-neutral-600">
-                                {{ $servicio['descripcion'] ?: __('messages.labels.no_value') }}
+                                {{ $servicio->descripcion ?: __('messages.labels.no_value') }}
                             </td>
                             <td class="whitespace-nowrap px-4 py-3 text-right">
                                 <div class="inline-flex items-center gap-1.5">
                                     <a
-                                        href="{{ route('admin.servicios.edit', $servicio['id']) }}"
+                                        href="{{ route('admin.servicios.edit', $servicio->id) }}"
                                         class="rounded-md border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-800 hover:bg-neutral-100"
                                     >
                                         {{ __('messages.buttons.edit') }}

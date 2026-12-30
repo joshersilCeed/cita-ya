@@ -20,20 +20,20 @@
     $diasMap = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
     $horariosPorDia = array_fill_keys($diasMap, []);
     foreach ($horarios as $tramo) {
-        if (array_key_exists($tramo['dia_semana'], $horariosPorDia)) {
-            $horariosPorDia[$tramo['dia_semana']][] = $tramo;
+        if (array_key_exists($tramo->dia_semana, $horariosPorDia)) {
+            $horariosPorDia[$tramo->dia_semana][] = $tramo;
         }
     }
 
-    $citasSemana = array_filter(
-        $citas,
-        static fn (array $cita): bool => substr($cita['fecha_hora_inicio'], 0, 10) >= $inicioSemana->format('Y-m-d')
-            && substr($cita['fecha_hora_inicio'], 0, 10) <= $finSemana->format('Y-m-d')
-    );
-    uasort(
-        $citasSemana,
-        static fn (array $a, array $b): int => strcmp($a['fecha_hora_inicio'], $b['fecha_hora_inicio'])
-    );
+    $inicioSemanaIso = $inicioSemana->format('Y-m-d');
+    $finSemanaIso = $finSemana->format('Y-m-d');
+    $citasSemana = $citas
+        ->filter(
+            static fn ($cita): bool => $cita->fecha_hora_inicio->format('Y-m-d') >= $inicioSemanaIso
+                && $cita->fecha_hora_inicio->format('Y-m-d') <= $finSemanaIso
+        )
+        ->sortBy(static fn ($cita): string => $cita->fecha_hora_inicio->format('Y-m-d H:i:s'))
+        ->values();
 
     $simboloMoneda = static fn (string $codigo): string => $codigo === 'USD' ? '$' : '€';
 @endphp
@@ -105,14 +105,12 @@
                 $diaFecha = $inicioSemana->copy()->addDays($indice);
                 $fechaIso = $diaFecha->format('Y-m-d');
                 $tramosDia = $horariosPorDia[$claveDia] ?? [];
-                $excepcionesDia = array_filter(
-                    $excepciones,
-                    static fn (array $exc): bool => substr($exc['fecha_hora_inicio'], 0, 10) <= $fechaIso
-                        && substr($exc['fecha_hora_fin'], 0, 10) >= $fechaIso
+                $excepcionesDia = $excepciones->filter(
+                    static fn ($exc): bool => $exc->fecha_hora_inicio->format('Y-m-d') <= $fechaIso
+                        && $exc->fecha_hora_fin->format('Y-m-d') >= $fechaIso
                 );
-                $citasDia = array_filter(
-                    $citasSemana,
-                    static fn (array $cita): bool => substr($cita['fecha_hora_inicio'], 0, 10) === $fechaIso
+                $citasDia = $citasSemana->filter(
+                    static fn ($cita): bool => $cita->fecha_hora_inicio->format('Y-m-d') === $fechaIso
                 );
             @endphp
 
@@ -125,39 +123,42 @@
                 <div class="mt-2 space-y-2 text-xs">
                     @foreach ($tramosDia as $tramo)
                         <div class="rounded border border-neutral-200 bg-neutral-50 px-2 py-1 text-neutral-600">
-                            {{ substr($tramo['hora_inicio'], 0, 5) }} – {{ substr($tramo['hora_fin'], 0, 5) }}
+                            {{ substr($tramo->hora_inicio, 0, 5) }} – {{ substr($tramo->hora_fin, 0, 5) }}
                         </div>
                     @endforeach
 
                     @foreach ($excepcionesDia as $exc)
                         <div class="rounded border border-neutral-400 bg-neutral-200 px-2 py-1 text-neutral-800">
-                            <p class="font-semibold">{{ __('messages.estados.'.$exc['tipo']) }}</p>
-                            <p>{{ substr($exc['fecha_hora_inicio'], 11, 5) }} – {{ substr($exc['fecha_hora_fin'], 11, 5) }}</p>
-                            @if (! empty($exc['motivo']))
-                                <p class="text-neutral-600">{{ $exc['motivo'] }}</p>
+                            <p class="font-semibold">{{ __('messages.estados.'.$exc->tipo) }}</p>
+                            <p>{{ $exc->fecha_hora_inicio->format('H:i') }} – {{ $exc->fecha_hora_fin->format('H:i') }}</p>
+                            @if (! empty($exc->motivo))
+                                <p class="text-neutral-600">{{ $exc->motivo }}</p>
                             @endif
                         </div>
                     @endforeach
 
                     @foreach ($citasDia as $cita)
                         @php
-                            $esPasada = Carbon::parse($cita['fecha_hora_fin'], $tz)->lte($ahora);
+                            $esPasada = $cita->fecha_hora_fin->copy()->shiftTimezone($tz)->lte($ahora);
+                            $clienteNombre = $cita->usuario
+                                ? $cita->usuario->name
+                                : ($cita->nombre_contacto ?? __('messages.fallbacks.usuario_sin_cuenta'));
                         @endphp
                         <a
-                            href="{{ route('admin.citas.show', $cita['id']) }}"
+                            href="{{ route('admin.citas.show', $cita->id) }}"
                             class="block rounded border px-2 py-1.5 transition {{ $esPasada ? 'border-neutral-300 bg-neutral-100 text-neutral-600 hover:bg-neutral-200' : 'border-neutral-800 bg-neutral-900 text-white hover:bg-neutral-700' }}"
                         >
                             <p class="font-semibold">
-                                {{ substr($cita['fecha_hora_inicio'], 11, 5) }} – {{ substr($cita['fecha_hora_fin'], 11, 5) }}
+                                {{ $cita->fecha_hora_inicio->format('H:i') }} – {{ $cita->fecha_hora_fin->format('H:i') }}
                             </p>
-                            <p class="truncate {{ $esPasada ? 'text-neutral-500' : 'text-neutral-200' }}">{{ $cita['cliente']['nombre'] }}</p>
+                            <p class="truncate {{ $esPasada ? 'text-neutral-500' : 'text-neutral-200' }}">{{ $clienteNombre }}</p>
                             @if ($esPasada)
                                 <p class="mt-0.5 text-[11px] text-neutral-500">{{ __('messages.estados.finalizada') }}</p>
                             @endif
                         </a>
                     @endforeach
 
-                    @if (count($tramosDia) === 0 && count($excepcionesDia) === 0 && count($citasDia) === 0)
+                    @if (count($tramosDia) === 0 && $excepcionesDia->isEmpty() && $citasDia->isEmpty())
                         <p class="py-1 text-neutral-500">{{ __('messages.empty.horario_dia') }}</p>
                     @endif
                 </div>
@@ -174,7 +175,7 @@
             <p class="text-xs text-neutral-500">{{ __('messages.citas.more_active_note') }}</p>
         </div>
 
-        @if (count($citasSemana) > 0)
+        @if ($citasSemana->isNotEmpty())
             <div class="overflow-x-auto rounded-md border border-neutral-200 bg-white">
                 <table class="min-w-full divide-y divide-neutral-200 text-left text-sm">
                     <thead class="bg-neutral-50 text-xs font-semibold tracking-wide text-neutral-600 uppercase">
@@ -190,9 +191,22 @@
                     <tbody class="divide-y divide-neutral-100">
                         @foreach ($citasSemana as $cita)
                             @php
-                                $inicioCita = Carbon::parse($cita['fecha_hora_inicio'], $tz);
-                                $finCita = Carbon::parse($cita['fecha_hora_fin'], $tz);
+                                $inicioCita = $cita->fecha_hora_inicio->copy()->shiftTimezone($tz);
+                                $finCita = $cita->fecha_hora_fin->copy()->shiftTimezone($tz);
                                 $esPasada = $finCita->lte($ahora);
+                                $sinCuenta = $cita->usuario === null;
+                                $clienteNombre = $sinCuenta
+                                    ? ($cita->nombre_contacto ?? __('messages.fallbacks.usuario_sin_cuenta'))
+                                    : $cita->usuario->name;
+                                $serviciosMostrar = $cita->servicios->map(
+                                    static fn ($servicio): string => $servicio->trashed()
+                                        ? __('messages.fallbacks.servicio_eliminado', [
+                                            'nombre' => $servicio->nombre,
+                                            'fecha' => $servicio->deleted_at?->format('Y-m-d H:i:s'),
+                                        ])
+                                        : $servicio->nombre
+                                )->implode(', ');
+                                $duracionTotal = (int) $cita->servicios->sum('duracion_minutos');
                             @endphp
                             <tr class="{{ $esPasada ? 'bg-neutral-50/70 text-neutral-500 hover:bg-neutral-100' : 'hover:bg-neutral-50' }}">
                                 <td class="whitespace-nowrap px-4 py-3 {{ $esPasada ? 'text-neutral-600' : 'text-neutral-900' }}">
@@ -203,23 +217,23 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3">
-                                    <p class="font-medium {{ $esPasada ? 'text-neutral-600' : 'text-neutral-900' }}">{{ $cita['cliente']['nombre'] }}</p>
-                                    @if ($cita['cliente']['sin_cuenta'])
+                                    <p class="font-medium {{ $esPasada ? 'text-neutral-600' : 'text-neutral-900' }}">{{ $clienteNombre }}</p>
+                                    @if ($sinCuenta)
                                         <x-status-badge value="sin_cuenta" class="mt-1" />
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 {{ $esPasada ? 'text-neutral-500' : 'text-neutral-700' }}">
-                                    {{ implode(', ', array_column($cita['servicios'], 'nombre_mostrar')) ?: __('messages.labels.no_value') }}
+                                    {{ $serviciosMostrar ?: __('messages.labels.no_value') }}
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3 {{ $esPasada ? 'text-neutral-500' : 'text-neutral-700' }}">
-                                    {{ __('messages.labels.minutes_abbr', ['min' => $cita['duracion_total']]) }}
+                                    {{ __('messages.labels.minutes_abbr', ['min' => $duracionTotal]) }}
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3 font-medium {{ $esPasada ? 'text-neutral-600' : 'text-neutral-900' }}">
-                                    {{ number_format((float) $cita['precio_total'], 2, ',', '.') }} {{ $simboloMoneda((string) $cita['moneda']) }}
+                                    {{ number_format((float) $cita->precio_total, 2, ',', '.') }} {{ $simboloMoneda((string) $cita->moneda) }}
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3 text-right">
                                     <a
-                                        href="{{ route('admin.citas.show', $cita['id']) }}"
+                                        href="{{ route('admin.citas.show', $cita->id) }}"
                                         class="inline-flex rounded-md border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-800 hover:bg-neutral-100"
                                     >
                                         {{ __('messages.buttons.view_detail') }}

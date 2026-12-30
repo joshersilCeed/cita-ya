@@ -1,8 +1,5 @@
 @php
-    use Illuminate\Support\Carbon;
-
-    $tz = 'Europe/Madrid';
-    $excepcionesLista = array_values($excepciones);
+    $excepcionesLista = $excepciones;
 @endphp
 
 <x-layout :title="__('messages.excepciones.title')" area="admin">
@@ -38,11 +35,11 @@
             data-singular="{{ __('messages.excepciones.count_one') }}"
             data-plural="{{ __('messages.excepciones.count_many') }}"
         >
-            {{ trans_choice('messages.excepciones.count', count($excepcionesLista), ['count' => count($excepcionesLista)]) }}
+            {{ trans_choice('messages.excepciones.count', $excepcionesLista->count(), ['count' => $excepcionesLista->count()]) }}
         </p>
     </div>
 
-    @if (count($excepcionesLista) > 0)
+    @if ($excepcionesLista->isNotEmpty())
         <div class="overflow-x-auto rounded-md border border-neutral-200 bg-white">
             <table class="min-w-full divide-y divide-neutral-200 text-left text-sm">
                 <thead class="bg-neutral-50 text-xs font-semibold tracking-wide text-neutral-600 uppercase">
@@ -56,22 +53,22 @@
                 </thead>
                 <tbody class="divide-y divide-neutral-100">
                     @foreach ($excepcionesLista as $excepcion)
-                        <tr data-excepcion-row data-tipo="{{ $excepcion['tipo'] }}" class="hover:bg-neutral-50">
+                        <tr data-excepcion-row data-tipo="{{ $excepcion->tipo }}" class="hover:bg-neutral-50">
                             <td class="whitespace-nowrap px-4 py-3 font-medium text-neutral-900">
-                                {{ Carbon::parse($excepcion['fecha_hora_inicio'], $tz)->format('d/m/Y H:i') }}
+                                {{ $excepcion->fecha_hora_inicio->format('d/m/Y H:i') }}
                             </td>
                             <td class="whitespace-nowrap px-4 py-3 text-neutral-700">
-                                {{ Carbon::parse($excepcion['fecha_hora_fin'], $tz)->format('d/m/Y H:i') }}
+                                {{ $excepcion->fecha_hora_fin->format('d/m/Y H:i') }}
                             </td>
                             <td class="whitespace-nowrap px-4 py-3">
-                                <x-status-badge :value="$excepcion['tipo']" />
+                                <x-status-badge :value="$excepcion->tipo" />
                             </td>
                             <td class="px-4 py-3 text-neutral-700">
-                                {{ $excepcion['motivo'] ?: __('messages.excepciones.no_motivo') }}
+                                {{ $excepcion->motivo ?: __('messages.excepciones.no_motivo') }}
                             </td>
                             <td class="whitespace-nowrap px-4 py-3 text-right">
                                 <a
-                                    href="{{ route('admin.excepciones-agenda.edit', $excepcion['id']) }}"
+                                    href="{{ route('admin.excepciones-agenda.edit', $excepcion->id) }}"
                                     class="inline-flex rounded-md border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-800 hover:bg-neutral-100"
                                 >
                                     {{ __('messages.buttons.edit') }}

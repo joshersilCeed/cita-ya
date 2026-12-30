@@ -24,11 +24,11 @@
                 <div class="mt-3 flex-1 space-y-2">
                     @forelse ($tramos as $tramo)
                         <a
-                            href="{{ route('admin.horario-semanal.edit', $tramo['id']) }}"
+                            href="{{ route('admin.horario-semanal.edit', $tramo->id) }}"
                             class="block rounded-md border border-neutral-300 bg-neutral-50 px-3 py-2 text-center transition hover:border-neutral-700 hover:bg-neutral-100"
                         >
                             <span class="block text-sm font-semibold text-neutral-900">
-                                {{ substr($tramo['hora_inicio'], 0, 5) }} – {{ substr($tramo['hora_fin'], 0, 5) }}
+                                {{ substr($tramo->hora_inicio, 0, 5) }} – {{ substr($tramo->hora_fin, 0, 5) }}
                             </span>
                             <span class="mt-0.5 block text-xs text-neutral-500">{{ __('messages.buttons.edit') }}</span>
                         </a>
