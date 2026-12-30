@@ -102,7 +102,7 @@ Los requisitos clasificados como **`C`** en [`moscow-v2.md`](../04-priorizacion-
   1. Proyecto **Laravel 13** sobre **PHP 8** con **Docker / Laravel Sail**, **MySQL 8** y **Mailpit** local para verificar correos.
   2. `.env.example` sin secretos reales (`ADMIN_NOMBRE`, `ADMIN_EMAIL`, `ADMIN_SEXO`, `ADMIN_PASSWORD_PROVISIONAL`, `SESSION_DRIVER=database`, `APP_LOCALE=es`).
   3. Archivo centralizado `config/citaya.php` (`Europe/Madrid`, márgenes `60`/`120`/`30`/`false`, `moneda = 'EUR'` y catálogo cerrado `EUR`/`USD`, `recordatorio_inicial_minutos = 120`, `password_min_length = 8`, vigencias de tokens, `+34`, granularidad `1 min`).
-  4. Migraciones y modelos Eloquent del esquema lógico en [`citaya_er_logico.md`](../02-entidad-relacion/citaya_er_logico.md) (incluyendo `USUARIOS` con `SoftDeletes`, `bloqueado` y `tutor_id` nullable; `SESIONES`; `TOKENS_ACCESO`; `CITAS` con `precio_total`, `moneda`, `sexo_contacto` e índice compuesto; `SERVICIOS` con `SoftDeletes`; `CITAS_SERVICIOS`; `CONFIGURACIONES` con `moneda`; `HORARIOS_SEMANALES`; `EXCEPCIONES_AGENDA`; y opcionalmente `REGLAS_RECORDATORIOS` / `RECORDATORIOS_ENVIADOS` para dejar el esquema alineado si entra `S-2`), más el _scope_ `Cita::scopeActivasVigentes()`.
+  4. Migraciones y modelos Eloquent del esquema lógico en [`citaya_er_logico.md`](../02-entidad-relacion/citaya_er_logico.md) (incluyendo `users` con `SoftDeletes`, `bloqueado` y `tutor_id` nullable; `sessions`; `TOKENS_ACCESO`; `CITAS` con `precio_total`, `moneda`, `sexo_contacto` e índice compuesto; `SERVICIOS` con `SoftDeletes`; `cita_servicio`; `CONFIGURACIONES` con `moneda`; `HORARIOS_SEMANALES`; `EXCEPCIONES_AGENDA`; y opcionalmente `REGLAS_RECORDATORIOS` / `RECORDATORIOS_ENVIADOS` para dejar el esquema alineado si entra `S-2`), más el _scope_ `Cita::scopeActivasVigentes()`.
   5. `DatabaseSeeder`: crea la única `administradora` activa desde `.env`, la fila única de `CONFIGURACIONES` (con `instalacion_completada = true` mientras `FR-004` siga en `C`), y `HORARIOS_SEMANALES` vacío (más regla `120 min` si se crea `REGLAS_RECORDATORIOS`).
   6. **Laravel Fortify** acotado únicamente a `login` / `logout`.
   7. Traducciones base `lang/es/` y helper de formato monetario según `CONFIGURACIONES.moneda` / `CITAS.moneda` (`EUR` / `€` por defecto), junto con `layouts/publico.blade.php` y `layouts/admin.blade.php` (_Mobile-First_, tonos neutros y menú lateral dinámico mostrando solo las secciones implementadas).
@@ -119,7 +119,7 @@ Los requisitos clasificados como **`C`** en [`moscow-v2.md`](../04-priorizacion-
 - **Alcance:**
   - `/login` (email, contraseña, _Recuérdame_, _rate limiting_, mensajes genéricos ante fallo y aviso específico si `pendiente_activacion`), `POST /logout`, middleware exclusivo `rol = 'administradora'` y redirección `/admin` → `/admin/citas`.
   - Vistas contenedor mínimas provisionales para `/admin/citas` y `/` (evitando `404` hasta los sprints `08` y `09`).
-  - `/admin/mi-cuenta` (accesible desde el _dropdown_ del _header_ y la barra lateral): `id`, `rol`, `estado`, `fecha_hora_registro` y `email` en solo lectura; edición de `nombre`, `telefono`, `sexo`, `notas` y cambio de contraseña (exige contraseña actual, mínimo `8` caracteres, distinta de la actual y confirmación; cierra el resto de sesiones).
+  - `/admin/mi-cuenta` (accesible desde el _dropdown_ del _header_ y la barra lateral): `id`, `rol`, `estado`, `fecha_hora_registro` y `email` en solo lectura; edición de `name`, `telefono`, `sexo`, `notas` y cambio de contraseña (exige contraseña actual, mínimo `8` caracteres, distinta de la actual y confirmación; cierra el resto de sesiones).
 - **Fuera de alcance:** `/admin/primer-acceso` (`C`), `/recuperacion/{token}` (`S-1`), cambio diferido de email (`C`).
 - **Verificación en navegador:** Entrar con las credenciales del `.env`, comprobar redirección a `/admin/citas`, ir a `/admin/mi-cuenta`, editar datos y cambiar la contraseña verificando que mantiene la sesión actual y exige la nueva clave al volver a entrar.
 
@@ -165,7 +165,7 @@ Los requisitos clasificados como **`C`** en [`moscow-v2.md`](../04-priorizacion-
   - Inaugura **`TelefonoService`** (normalización E.164 `+34` y unicidad entre `deleted_at IS NULL`) y **`TokenAccesoService`** (tokens SHA-256).
   - Listado **plano** de clientes titulares activos (`deleted_at IS NULL`) con búsqueda, ordenación y filtro por `estado`.
   - Alta de titulares: con email (`pendiente_activacion` + envío de **Plantilla n.º 2** con enlace `/activacion/{token}`, `72 h`); sin email (`sin_acceso` con advertencia).
-  - Edición de titular: `nombre`, `telefono`, `sexo`, `notas` y asignación inicial de `email` si estaba en `sin_acceso` (enviando Plantilla n.º 2).
+  - Edición de titular: `name`, `telefono`, `sexo`, `notas` y asignación inicial de `email` si estaba en `sin_acceso` (enviando Plantilla n.º 2).
 - **Fuera de alcance en `M`:** Perfiles dependientes y árbol acordeón (`C`), bloqueo discreto `bloqueado` (`S-3`), vaciado/reasignación de email (`C`), bloqueo de cambio de sexo incompatible (`S-1`).
 - **Verificación en navegador:** Dar de alta titular con email (comprobar **Correo n.º 2** en Mailpit) y sin email, probar normalización `+34`, unicidad, buscador y edición.
 

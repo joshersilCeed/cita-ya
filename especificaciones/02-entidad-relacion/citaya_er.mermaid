@@ -1,10 +1,10 @@
 flowchart TD
-    %% Relacion reflexiva declarada antes de USUARIO para que Mermaid la situe arriba sin cruces de lineas
+    %% Relacion reflexiva declarada antes de USERS para que Mermaid la situe arriba sin cruces de lineas
     TUT{"TUTELA (1/N)"}
 
     %% Entidades Fuertes conectadas
-    USU[USUARIO]
-    SES[SESION]
+    USU[USERS]
+    SES[SESSIONS]
     TOK[TOKEN_ACCESO]
     CITA[CITA]
     SERV[SERVICIO]
@@ -22,15 +22,15 @@ flowchart TD
     TUT -->|"tutelar<br>(0,n)"| USU
     USU -->|"depender<br>(0,1)"| TUT
 
-    %% MANTIENE: Cada SESION pertenece a (0,1) USUARIO (0 en sesiones anonimas/CSRF); cada USUARIO mantiene (0,n) SESIONES
+    %% MANTIENE: Cada SESSION pertenece a (0,1) USER (0 en sesiones anonimas/CSRF); cada USER mantiene (0,n) SESSIONS
     USU ---|" (0,1) "| MANT
     MANT ---|" (0,n) "| SES
 
-    %% GENERA: Cada TOKEN_ACCESO pertenece a (1,1) USUARIO; cada USUARIO genera (0,n) TOKENS
+    %% GENERA: Cada TOKEN_ACCESO pertenece a (1,1) USER; cada USER genera (0,n) TOKENS
     USU ---|" (1,1) "| GEN
     GEN ---|" (0,n) "| TOK
 
-    %% RESERVA: Cada CITA corresponde a (0,1) USUARIO; cada USUARIO tiene (0,n) CITAS
+    %% RESERVA: Cada CITA corresponde a (0,1) USER; cada USER tiene (0,n) CITAS
     USU ---|" (0,1) "| RES
     RES ---|" (0,n) "| CITA
 
@@ -42,9 +42,9 @@ flowchart TD
     CITA ---|" (0,n) "| ENVR
     ENVR ---|" (0,n) "| REG
 
-    %% Atributos de USUARIO
+    %% Atributos de USERS
     u_id(["<u>id (PK)</u>"])
-    u_nom([nombre])
+    u_nom([name])
     u_email([email])
     u_pass([password])
     u_rol([rol])
@@ -65,7 +65,7 @@ flowchart TD
     USU --- u_bloq
     USU --- u_freg
     USU --- u_sexo
-    %% Atributos opcionales de USUARIO
+    %% Atributos opcionales de USERS
     USU -.- u_email
     USU -.- u_pass
     USU -.- u_tel
@@ -74,17 +74,17 @@ flowchart TD
     USU -.- u_fcons
     USU -.- u_del
 
-    %% Atributos de SESION (alineada con tabla sessions de Laravel)
+    %% Atributos de SESSIONS (estandar de Laravel)
     s_id(["<u>id (PK)</u>"])
     s_pay([payload])
-    s_ult([ultima_actividad])
-    s_ip([ip])
+    s_ult([last_activity])
+    s_ip([ip_address])
     s_ua([user_agent])
 
     SES --- s_id
     SES --- s_pay
     SES --- s_ult
-    %% Atributos opcionales de SESION
+    %% Atributos opcionales de SESSIONS
     SES -.- s_ip
     SES -.- s_ua
 

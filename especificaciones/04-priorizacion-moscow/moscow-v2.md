@@ -142,7 +142,7 @@ Los **39 requisitos funcionales (`FR-001` a `FR-039`)** coinciden íntegramente 
 6. Bloqueo temporal de huecos (_soft-lock_ con TTL) mientras se confirma la modal.
 7. Salto horario mínimo configurable (fijado en 1 minuto).
 8. Edición de plantillas de email en base de datos (`PLANTILLAS_EMAIL`).
-9. Desglose histórico congelado de precio y duración por servicio en `CITAS_SERVICIOS` y emisión de facturas detalladas.
+9. Desglose histórico congelado de precio y duración por servicio en `cita_servicio` y emisión de facturas detalladas.
 10. Selección interactiva del huso horario durante la instalación inicial (`Europe/Madrid` centralizado).
 11. Filtros avanzados por cancelaciones tardías o autoría de cancelación (`cancelada_por`) en `/admin/incidencias`.
 

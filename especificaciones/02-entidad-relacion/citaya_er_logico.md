@@ -12,7 +12,7 @@
 
 <div style="font-family: 'Courier New', monospace; line-height: 1.7; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px; color: #1e293b;">
 
-<p><strong>USUARIOS</strong> (<u>id</u>, nombre, email, password, rol, estado, bloqueado, fecha_hora_registro, telefono, sexo, notas, remember_token, fecha_hora_consentimiento, deleted_at, <span style="color: #008000;">tutor_id*</span>)<br>
+<p><strong>users</strong> (<u>id</u>, name, email, password, rol, estado, bloqueado, fecha_hora_registro, telefono, sexo, notas, remember_token, fecha_hora_consentimiento, deleted_at, <span style="color: #008000;">tutor_id*</span>)<br>
 <span style="margin-left: 20px; color: #008000;">Donde =&gt;</span><br>
 <span style="margin-left: 40px; color: #008000;">email es único <mark style="background-color: #ffff00;">entre usuarios no eliminados (deleted_at IS NULL)</mark> y ACEPTA NULOS (MySQL permite múltiples NULL; nulo en fichas sin acceso web o dependientes; validado en capa de aplicación con posible respaldo en MySQL 8 mediante columna virtual generada <code>activo_flag</code> + <code>UNIQUE(email, activo_flag)</code>)</span><br>
 <span style="margin-left: 40px; color: #008000;">password ACEPTA NULOS (hash Bcrypt/Argon2; mínimo 8 caracteres centralizado en archivo de configuración; nulo hasta activar la cuenta; <mark style="background-color: #ffff00;">se conserva intacto si la administradora vacía el email pasando a sin_acceso</mark>)</span><br>
@@ -26,27 +26,27 @@
 <span style="margin-left: 40px; color: #008000;">remember_token ACEPTA NULOS</span><br>
 <span style="margin-left: 40px; color: #008000;">fecha_hora_consentimiento es de tipo DATETIME y ACEPTA NULOS (se conserva intacta si la administradora vacía el email pasando a sin_acceso)</span><br>
 <span style="margin-left: 40px; color: #008000;">deleted_at es de tipo DATETIME y ACEPTA NULOS (<mark style="background-color: #ffff00;">Soft Delete / baja RGPD: bloqueo legal 4-5 años art. 32 LOPDGDD; se propaga en cascada a dependientes vinculados</mark>)</span><br>
-<span style="margin-left: 40px; color: #008000;">tutor_id es FK de USUARIOS(id) UC y D Set Null y ACEPTA NULOS (<mark style="background-color: #ffff00;">relación reflexiva 1:N para perfiles dependientes —p. ej. hijos menores—; un solo nivel: tutor con rol = ‘cliente’ y tutor_id IS NULL; nunca aplica a la administradora</mark>)</span></p>
+<span style="margin-left: 40px; color: #008000;">tutor_id es FK de users(id) UC y D Set Null y ACEPTA NULOS (<mark style="background-color: #ffff00;">relación reflexiva 1:N para perfiles dependientes —p. ej. hijos menores—; un solo nivel: tutor con rol = ‘cliente’ y tutor_id IS NULL; nunca aplica a la administradora</mark>)</span></p>
 
-<p><strong>SESIONES</strong> (<u>id</u>, payload, ultima_actividad, ip, user_agent, <span style="color: #008000;"><u>usuario_id*</u></span>)<br>
+<p><strong>sessions</strong> (<u>id</u>, payload, last_activity, ip_address, user_agent, <span style="color: #008000;"><u>user_id*</u></span>)<br>
 <span style="margin-left: 20px; color: #008000;">Donde =&gt;</span><br>
-<span style="margin-left: 40px; color: #008000;">usuario_id es FK de USUARIOS(id) UC y DC y <mark style="background-color: #ffff00;">ACEPTA NULOS</mark> (sesiones anónimas previas al login, p. ej. CSRF)</span><br>
+<span style="margin-left: 40px; color: #008000;">user_id es FK de users(id) UC y DC y <mark style="background-color: #ffff00;">ACEPTA NULOS</mark> (sesiones anónimas previas al login, p. ej. CSRF)</span><br>
 <span style="margin-left: 40px; color: #008000;">payload es de tipo LONGTEXT (datos serializados de la sesión)</span><br>
-<span style="margin-left: 40px; color: #008000;">ultima_actividad es de tipo INT (<mark style="background-color: #ffff00;">timestamp UNIX; caducidad calculada con SESSION_LIFETIME</mark>)</span><br>
-<span style="margin-left: 40px; color: #008000;">ip ACEPTA NULOS (VARCHAR 45, soporta IPv4/IPv6)</span><br>
+<span style="margin-left: 40px; color: #008000;">last_activity es de tipo INT (<mark style="background-color: #ffff00;">timestamp UNIX; caducidad calculada con SESSION_LIFETIME</mark>)</span><br>
+<span style="margin-left: 40px; color: #008000;">ip_address ACEPTA NULOS (VARCHAR 45, soporta IPv4/IPv6)</span><br>
 <span style="margin-left: 40px; color: #008000;">user_agent ACEPTA NULOS</span></p>
 
 <p><strong>TOKENS_ACCESO</strong> (<u>id</u>, token, tipo, nuevo_email, fecha_hora_expiracion, <span style="color: #008000;"><u>usuario_id*</u></span>)<br>
 <span style="margin-left: 20px; color: #008000;">Donde =&gt;</span><br>
-<span style="margin-left: 40px; color: #008000;">usuario_id es FK de USUARIOS(id) UC y DC</span><br>
+<span style="margin-left: 40px; color: #008000;">usuario_id es FK de users(id) UC y DC</span><br>
 <span style="margin-left: 40px; color: #008000;">token es <mark style="background-color: #ffff00;">UNIQUE</mark> (almacenado como hash SHA-256; la fila se elimina físicamente al consumirse el token)</span><br>
 <span style="margin-left: 40px; color: #008000;">tipo es un campo <mark style="background-color: #ffff00;">NUMERADO[‘activacion’, ‘recuperacion’, ‘baja’, ‘cambio_email’]</mark></span><br>
-<span style="margin-left: 40px; color: #008000;">nuevo_email ACEPTA NULOS (<mark style="background-color: #ffff00;">solo informado cuando tipo = ‘cambio_email’ para mantener intacto USUARIOS.email hasta confirmar el enlace</mark>)</span><br>
+<span style="margin-left: 40px; color: #008000;">nuevo_email ACEPTA NULOS (<mark style="background-color: #ffff00;">solo informado cuando tipo = ‘cambio_email’ para mantener intacto users.email hasta confirmar el enlace</mark>)</span><br>
 <span style="margin-left: 40px; color: #008000;">fecha_hora_expiracion es de tipo DATETIME (<mark style="background-color: #ffff00;">vigencia centralizada en archivo de configuración: 72 h para ‘activacion’; 60 min para ‘recuperacion’, ‘baja’ y ‘cambio_email’</mark>)</span></p>
 
 <p><strong>CITAS</strong> (<u>id</u>, fecha_hora_inicio, fecha_hora_fin, precio_total, moneda, estado, creada_por, fecha_hora_creacion, sexo_contacto, nombre_contacto, telefono_contacto, email_contacto, notas, cancelada_por, motivo_cancelacion, fecha_hora_cancelacion, incidencia, <span style="color: #008000;"><u>usuario_id*</u></span>)<br>
 <span style="margin-left: 20px; color: #008000;">Donde =&gt;</span><br>
-<span style="margin-left: 40px; color: #008000;">usuario_id es FK de USUARIOS(id) UC y D Set Null y ACEPTA NULOS (citas sin cliente registrado)</span><br>
+<span style="margin-left: 40px; color: #008000;">usuario_id es FK de users(id) UC y D Set Null y ACEPTA NULOS (citas sin cliente registrado)</span><br>
 <span style="margin-left: 40px; color: #008000;">fecha_hora_inicio es de tipo DATETIME</span><br>
 <span style="margin-left: 40px; color: #008000;">fecha_hora_fin es de tipo DATETIME (CHECK fecha_hora_fin &gt; fecha_hora_inicio)</span><br>
 <span style="margin-left: 40px; color: #008000;">precio_total es de tipo DECIMAL(6,2) (NOT NULL, CHECK precio_total &gt;= 0; <mark style="background-color: #ffff00;">congelado al confirmar la cita como suma de los servicios seleccionados</mark>)</span><br>
@@ -74,7 +74,7 @@
 <span style="margin-left: 40px; color: #008000;">descripcion ACEPTA NULOS</span><br>
 <span style="margin-left: 40px; color: #008000;">deleted_at es de tipo DATETIME y ACEPTA NULOS (<mark style="background-color: #ffff00;">Soft Delete: NULL = activo en catálogo; NOT NULL = retirado de nuevas reservas conservando citas activas ya concertadas e histórico de citas</mark>)</span></p>
 
-<p><span style="color: #008000;"><strong>CITAS_SERVICIOS</strong> (<u>cita_id*</u>, <u>servicio_id*</u>)<br>
+<p><span style="color: #008000;"><strong>cita_servicio</strong> (<u>cita_id*</u>, <u>servicio_id*</u>)<br>
 <span style="margin-left: 20px;">Donde =&gt;</span><br>
 <span style="margin-left: 40px;">cita_id es FK de CITAS(id) UC y DC</span><br>
 <span style="margin-left: 40px;">servicio_id es FK de SERVICIOS(id) UC y D Restrict</span></span></p>
