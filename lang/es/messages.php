@@ -266,4 +266,15 @@ return [
     'mi_cuenta.section_password' => 'Cambiar contraseña',
     'mi_cuenta.email_readonly_hint' => 'El correo electrónico se muestra en modo solo lectura en el MVP.',
     'mi_cuenta.no_delete_notice' => 'La cuenta de administrador/a no dispone de opción de baja desde la web.',
+
+    // Autenticación (/login)
+    'auth.login_title' => 'Iniciar sesión',
+    'auth.login_subtitle' => 'Introduce tu correo electrónico y contraseña para acceder.',
+    'auth.email' => 'Correo electrónico',
+    'auth.password' => 'Contraseña',
+    'auth.remember' => 'Recuérdame',
+    'auth.submit' => 'Iniciar sesión',
+    'auth.privacy_notice' => 'Consulta nuestra',
+    'auth.privacy_link' => 'política de privacidad',
+    'auth.pending_activation' => 'Debes confirmar tu correo electrónico antes de iniciar sesión (TODO: pendiente implementación funcionalidad).',
 ];
