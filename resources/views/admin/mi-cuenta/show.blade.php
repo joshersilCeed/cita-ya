@@ -1,5 +1,5 @@
 @php
-    $registro = $administradora->fecha_hora_registro;
+    $registro = $admin->fecha_hora_registro;
 @endphp
 
 <x-layout :title="__('messages.mi_cuenta.title')" area="admin">
@@ -24,7 +24,7 @@
                         id="adminNombre"
                         type="text"
                         disabled
-                        value="{{ $administradora->name }}"
+                        value="{{ $admin->name }}"
                         class="w-full rounded-md border border-neutral-300 bg-neutral-50 text-sm text-neutral-900"
                     >
                 </div>
@@ -37,7 +37,7 @@
                         id="adminTelefono"
                         type="tel"
                         disabled
-                        value="{{ $administradora->telefono ?? '' }}"
+                        value="{{ $admin->telefono ?? '' }}"
                         placeholder="{{ __('messages.labels.no_value') }}"
                         class="w-full rounded-md border border-neutral-300 bg-neutral-50 text-sm text-neutral-900"
                     >
@@ -52,8 +52,8 @@
                         disabled
                         class="w-full rounded-md border border-neutral-300 bg-neutral-50 text-sm text-neutral-900"
                     >
-                        <option value="mujer" @selected($administradora->sexo === 'mujer')>{{ __('messages.estados.mujer') }}</option>
-                        <option value="hombre" @selected($administradora->sexo === 'hombre')>{{ __('messages.estados.hombre') }}</option>
+                        <option value="mujer" @selected($admin->sexo === 'mujer')>{{ __('messages.estados.mujer') }}</option>
+                        <option value="hombre" @selected($admin->sexo === 'hombre')>{{ __('messages.estados.hombre') }}</option>
                     </select>
                 </div>
 
@@ -67,7 +67,7 @@
                         type="email"
                         readonly
                         disabled
-                        value="{{ $administradora->email }}"
+                        value="{{ $admin->email }}"
                         class="w-full rounded-md border border-neutral-200 bg-neutral-100 text-sm text-neutral-700"
                     >
                     <p class="mt-1 text-xs text-neutral-500">{{ __('messages.mi_cuenta.email_readonly_hint') }}</p>
@@ -82,7 +82,7 @@
                         rows="3"
                         disabled
                         class="w-full rounded-md border border-neutral-300 bg-neutral-50 text-sm text-neutral-900"
-                    >{{ $administradora->notas ?? '' }}</textarea>
+                    >{{ $admin->notas ?? '' }}</textarea>
                 </div>
             </div>
 
@@ -107,15 +107,15 @@
             <dl class="space-y-3 text-sm">
                 <div>
                     <dt class="text-xs font-medium text-neutral-500">{{ __('messages.labels.id') }}</dt>
-                    <dd class="mt-0.5 font-medium text-neutral-900">#{{ $administradora->id }}</dd>
+                    <dd class="mt-0.5 font-medium text-neutral-900">#{{ $admin->id }}</dd>
                 </div>
                 <div>
                     <dt class="text-xs font-medium text-neutral-500">{{ __('messages.labels.rol') }}</dt>
-                    <dd class="mt-0.5 text-neutral-900">{{ __('messages.estados.'.$administradora->rol) }}</dd>
+                    <dd class="mt-0.5 text-neutral-900">{{ __('messages.estados.'.$admin->rol) }}</dd>
                 </div>
                 <div>
                     <dt class="text-xs font-medium text-neutral-500">{{ __('messages.labels.estado') }}</dt>
-                    <dd class="mt-1"><x-status-badge :value="$administradora->estado" /></dd>
+                    <dd class="mt-1"><x-status-badge :value="$admin->estado" /></dd>
                 </div>
                 <div>
                     <dt class="text-xs font-medium text-neutral-500">{{ __('messages.labels.fecha_hora_registro') }}</dt>

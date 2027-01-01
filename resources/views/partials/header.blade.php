@@ -33,7 +33,7 @@
                     class="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-white px-2.5 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
                 >
                     <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-neutral-900 text-xs font-semibold text-white" aria-hidden="true">D</span>
-                    <span class="hidden sm:inline">{{ __('messages.estados.administradora') }}</span>
+                    <span class="hidden sm:inline">{{ __('messages.estados.admin') }}</span>
                     <svg class="h-4 w-4 text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                     </svg>

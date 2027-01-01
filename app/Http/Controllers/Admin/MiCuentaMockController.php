@@ -15,20 +15,20 @@ class MiCuentaMockController extends Controller
      */
     public function show(): View
     {
-        $administradora = null;
+        $admin = null;
         foreach ($this->getUsuarios() as $usuario) {
-            if ($usuario['rol'] === 'administradora' && $usuario['deleted_at'] === null) {
-                $administradora = $usuario;
+            if ($usuario['rol'] === 'admin' && $usuario['deleted_at'] === null) {
+                $admin = $usuario;
                 break;
             }
         }
 
-        if (! $administradora) {
-            abort(404, __('messages.errors.administradora_not_found'));
+        if (! $admin) {
+            abort(404, __('messages.errors.admin_not_found'));
         }
 
-        unset($administradora['password'], $administradora['remember_token']);
+        unset($admin['password'], $admin['remember_token']);
 
-        return view('admin.mi-cuenta.show', compact('administradora'));
+        return view('admin.mi-cuenta.show', compact('admin'));
     }
 }

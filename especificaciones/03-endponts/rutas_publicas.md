@@ -110,7 +110,7 @@ La ruta raíz del subdominio de citas adapta su contenido dinámicamente al esta
 
 ## Vista 2: `/login` — Inicio de sesión
 
-- **Acceso:** Exclusivamente para usuarios no autenticados (middleware `guest`). Si un usuario que ya tiene sesión activa accede a `/login`, se le redirige automáticamente a `/` (si `rol = 'cliente'`) o a `/admin` (que redirige a `/admin/citas`, si `rol = 'administradora'`, o a `/admin/primer-acceso` si `CONFIGURACIONES.instalacion_completada = false`).
+- **Acceso:** Exclusivamente para usuarios no autenticados (middleware `guest`). Si un usuario que ya tiene sesión activa accede a `/login`, se le redirige automáticamente a `/` (si `rol = 'cliente'`) o a `/admin` (que redirige a `/admin/citas`, si `rol = 'admin'`, o a `/admin/primer-acceso` si `CONFIGURACIONES.instalacion_completada = false`).
 - **Modo de instalación inicial pendiente (`CONFIGURACIONES.instalacion_completada = false`):** mientras no se haya establecido la contraseña definitiva de la administradora, cualquier acceso sin sesión a la aplicación redirige aquí mostrando el panel de acceso inicial de administración con **los campos `email` y `password` siempre vacíos (nunca precargados)**, ocultando _"¿Has olvidado tu contraseña?"_ y cualquier enlace a otras vistas públicas.
 - **Sin registro público (_sign up_):** Esta página **no ofrece formulario ni enlace de registro**, puesto que en este MVP las altas de usuarios las realiza únicamente la profesional.
 - **Contenido del formulario (funcionamiento normal con `instalacion_completada = true`):**
@@ -121,8 +121,8 @@ La ruta raíz del subdominio de citas adapta su contenido dinámicamente al esta
   - Enlace **"¿Has olvidado tu contraseña?"** en la parte inferior del formulario: abre una **ventana modal** que solicita la dirección de `email` y envía la petición a `POST /recuperacion/solicitar`. Tras el envío, muestra siempre un **mensaje neutro de confirmación** (_"Si esa dirección de correo corresponde a una cuenta válida, recibirás un correo con el enlace de recuperación"_), sin revelar a posibles atacantes si el correo existe o no en el sistema.
   - Enlace a `/privacidad` (abierto en nueva pestaña mediante `target="_blank" rel="noopener noreferrer"` para no perder los campos ya cumplimentados en el formulario).
 - **Comportamiento tras la autenticación:**
-  - Si `CONFIGURACIONES.instalacion_completada = false`: solo se acepta el acceso de la cuenta con `rol = 'administradora'` mediante sus credenciales provisionales, redirigiendo obligatoriamente a **`/admin/primer-acceso`**.
-  - Si `CONFIGURACIONES.instalacion_completada = true` y las credenciales son válidas para una cuenta habilitada (`users.deleted_at IS NULL` y `estado = 'activo'`, con `bloqueado = false` o `true`), se redirige de vuelta a **`/`** ya autenticado (si `rol = 'cliente'`) o a **`/admin`** (redirigiendo a `/admin/citas`, si `rol = 'administradora'`).
+  - Si `CONFIGURACIONES.instalacion_completada = false`: solo se acepta el acceso de la cuenta con `rol = 'admin'` mediante sus credenciales provisionales, redirigiendo obligatoriamente a **`/admin/primer-acceso`**.
+  - Si `CONFIGURACIONES.instalacion_completada = true` y las credenciales son válidas para una cuenta habilitada (`users.deleted_at IS NULL` y `estado = 'activo'`, con `bloqueado = false` o `true`), se redirige de vuelta a **`/`** ya autenticado (si `rol = 'cliente'`) o a **`/admin`** (redirigiendo a `/admin/citas`, si `rol = 'admin'`).
   - Si la cuenta está en **`estado = 'pendiente_activacion'`**, permanece en `/login` mostrando un **mensaje específico y claro (p. ej. mediante ventana modal) indicándole que debe confirmar su correo electrónico** (tanto si se trata de la activación inicial para establecer contraseña como de la reactivación tras un cambio/reasignación de correo realizado por la profesional). Dicho aviso incluye un **botón para reenviar el correo de confirmación** (`POST /activacion/reenviar`) que envía directamente el `email` ya introducido en el formulario de login, eligiendo el servidor automáticamente la plantilla adecuada según si `users.password` es nulo o no.
   - Si las credenciales son incorrectas o la cuenta está eliminada lógicamente (`users.deleted_at IS NOT NULL`) o en `sin_acceso`, permanece en `/login` mostrando un mensaje genérico de credenciales incorrectas sin revelar información sensible.
 
@@ -130,7 +130,7 @@ La ruta raíz del subdominio de citas adapta su contenido dinámicamente al esta
 
 ## Vista 3: `/activacion/{token}` — Activación inicial de cuenta o reactivación tras cambio de correo por administración
 
-- **Acceso:** Exclusivamente para usuarios no autenticados (middleware `guest`). Si un usuario ya autenticado accede a esta URL, se le redirige a `/` (o a `/admin` si `rol = 'administradora'`). *(Cuando la administradora cambia o reasigna el email de un cliente en `/admin/clientes/{usuario}/edit`, todas sus sesiones activas se cierran de inmediato, por lo que no puede tener sesión abierta).*
+- **Acceso:** Exclusivamente para usuarios no autenticados (middleware `guest`). Si un usuario ya autenticado accede a esta URL, se le redirige a `/` (o a `/admin` si `rol = 'admin'`). *(Cuando la administradora cambia o reasigna el email de un cliente en `/admin/clientes/{usuario}/edit`, todas sus sesiones activas se cierran de inmediato, por lo que no puede tener sesión abierta).*
 - **Validación del enlace (sin mutar estado en `GET`):** El servidor calcula el hash SHA-256 de `{token}` y comprueba si existe en `TOKENS_ACCESO` con `tipo = 'activacion'`, `fecha_hora_expiracion > NOW()` y usuario asociado con `users.deleted_at IS NULL` y `users.estado = 'pendiente_activacion'`:
   - **Si el enlace es válido y `users.password IS NULL` (Activación inicial — Plantilla n.º 2):** muestra un **formulario de activación** que solicita:
     - Campo **`password`** (obligatorio, **mínimo 8 caracteres** según el archivo centralizado de configuración) y confirmación **`password_confirmation`** (obligatorio).
@@ -146,8 +146,8 @@ La ruta raíz del subdominio de citas adapta su contenido dinámicamente al esta
 
 ## Vista 4: `/recuperacion/{token}` — Restablecimiento de contraseña
 
-- **Acceso:** Exclusivamente para usuarios no autenticados (middleware `guest`). Si un usuario ya autenticado accede a esta URL, se le redirige a `/` (o a `/admin` si `rol = 'administradora'`).
-- **Aplica a:** Cualquier cuenta habilitada (`users.deleted_at IS NULL` y `users.estado = 'activo'`, con `bloqueado = false` o `true`), tanto para `rol = 'cliente'` como para `rol = 'administradora'`. No aplica a cuentas en `'sin_acceso'`, `'pendiente_activacion'` ni eliminadas lógicamente (`deleted_at IS NOT NULL`).
+- **Acceso:** Exclusivamente para usuarios no autenticados (middleware `guest`). Si un usuario ya autenticado accede a esta URL, se le redirige a `/` (o a `/admin` si `rol = 'admin'`).
+- **Aplica a:** Cualquier cuenta habilitada (`users.deleted_at IS NULL` y `users.estado = 'activo'`, con `bloqueado = false` o `true`), tanto para `rol = 'cliente'` como para `rol = 'admin'`. No aplica a cuentas en `'sin_acceso'`, `'pendiente_activacion'` ni eliminadas lógicamente (`deleted_at IS NOT NULL`).
 - **Validación del enlace (sin mutar estado en `GET`):** El servidor calcula el hash SHA-256 de `{token}` y comprueba que existe en `TOKENS_ACCESO` con `tipo = 'recuperacion'`, `fecha_hora_expiracion > NOW()` y usuario asociado con `users.deleted_at IS NULL` y `estado = 'activo'`:
   - **Si el enlace es válido:** muestra un **formulario de nueva contraseña** con los campos **`password`** (mínimo 8 caracteres) y **`password_confirmation`** (obligatorios) y botón de envío (_Restablecer contraseña_), protegido con CSRF y _rate limiting_. Al completarse con éxito (`POST /recuperacion/{token}`), se actualiza la contraseña, se invalidan todas las sesiones activas y el `remember_token` del usuario, se elimina físicamente el token y **se redirige a `/login` sin iniciar sesión automáticamente** (con mensaje de confirmación) para que el usuario reintroduzca su nueva contraseña y verifique que la ha registrado correctamente.
   - **Si el enlace es inválido, inexistente o ha caducado:** muestra una pantalla de error clara (_"Este enlace de recuperación no es válido o ha caducado"_) junto con un formulario sencillo de `email` para solicitar un nuevo envío (`POST /recuperacion/solicitar`) y un enlace para volver a `/login`.
@@ -156,7 +156,7 @@ La ruta raíz del subdominio de citas adapta su contenido dinámicamente al esta
 
 ## Vista 5: `/cuenta/baja/{token}` — Confirmación definitiva de baja de cuenta (RGPD)
 
-- **Acceso:** Público (accesible con o sin sesión activa en el navegador donde se abra el enlace, validando la identidad mediante el token criptográfico de un solo uso enviado al correo del titular cliente; nunca disponible para `rol = 'administradora'`).
+- **Acceso:** Público (accesible con o sin sesión activa en el navegador donde se abra el enlace, validando la identidad mediante el token criptográfico de un solo uso enviado al correo del titular cliente; nunca disponible para `rol = 'admin'`).
 - **Validación del enlace (sin mutar estado en `GET`):** El servidor calcula el hash SHA-256 de `{token}` y comprueba que existe en `TOKENS_ACCESO` con `tipo = 'baja'`, `fecha_hora_expiracion > NOW()` y usuario asociado con `rol = 'cliente'`, `users.deleted_at IS NULL` y `users.estado = 'activo'` (con `bloqueado = false` o `true`):
   - **Si el enlace es válido:** muestra una pantalla de confirmación definitiva recordando que **se va a borrar por completo la cuenta**, que **la acción no se puede recuperar** y el régimen de bloqueo legal de 4 a 5 años (art. 32 LOPDGDD) —advirtiendo expresamente, **si tiene perfiles dependientes vinculados**, de que **estos también se darán de baja en cascada** (art. 7 LOPDGDD), y, **si el titular o alguno de sus dependientes tiene citas activas vigentes (`estado = 'activa' AND fecha_hora_fin > NOW()`)**, de que **dichas citas no se cancelan automáticamente** (debiendo avisar por teléfono o WhatsApp si no van a acudir)—, con un botón de envío (_Confirmar baja definitiva_, `POST /cuenta/baja/{token}`, protegido con CSRF). Al completarse, aplica el borrado lógico (`users.deleted_at = NOW()`, **conservando intacto `bloqueado`**) y `remember_token = NULL` al titular **y en cascada** a sus dependientes aún vinculados (`tutor_id = usuario.id AND deleted_at IS NULL`, sin afectar a cuentas ya independizadas), cierra todas las sesiones, elimina los tokens pendientes, **mantiene intactas las posibles citas activas vigentes** del titular y sus dependientes (sin enviar ya recordatorios ni correos al titular, pero mostrándolas a la administradora en su panel mediante `withTrashed()` hasta que finalicen), envía un **correo de aviso a la administradora** informando de la baja (y de los dependientes dados de baja en cascada, detallando cualquier cita activa vigente), envía al titular el correo final de confirmación/bloqueo legal y redirige a `/` en estado no autenticado con mensaje informativo.
   - **Si el enlace es inválido, inexistente o ha caducado:** muestra una pantalla de error clara (_"Este enlace de baja no es válido o ha caducado"_) con un enlace para volver a `/mi-cuenta` o `/` (donde el titular podrá volver a solicitar la baja si lo desea).
@@ -190,7 +190,7 @@ La ruta raíz del subdominio de citas adapta su contenido dinámicamente al esta
 
 ## Vista 8: `/cuenta/cambio-email/{token}` — Confirmación diferida de cambio de correo (cliente y administradora)
 
-- **Acceso:** Público **sin middleware `guest`** (accesible **con o sin sesión abierta** en el navegador, igual que `/cuenta/baja/{token}`, para poder confirmar el correo tanto desde el mismo navegador donde el usuario sigue autenticado como desde otro dispositivo). Aplica tanto a `rol = 'cliente'` (cambios solicitados en `/mi-cuenta`) como a `rol = 'administradora'` (cambios solicitados en `/admin/mi-cuenta`).
+- **Acceso:** Público **sin middleware `guest`** (accesible **con o sin sesión abierta** en el navegador, igual que `/cuenta/baja/{token}`, para poder confirmar el correo tanto desde el mismo navegador donde el usuario sigue autenticado como desde otro dispositivo). Aplica tanto a `rol = 'cliente'` (cambios solicitados en `/mi-cuenta`) como a `rol = 'admin'` (cambios solicitados en `/admin/mi-cuenta`).
 - **Validación del enlace (sin mutar estado en `GET`):** El servidor calcula `sha256({token})` y comprueba que existe en `TOKENS_ACCESO` con `tipo = 'cambio_email'`, `nuevo_email IS NOT NULL`, `fecha_hora_expiracion > NOW()`, y usuario asociado con `users.deleted_at IS NULL` y `estado = 'activo'`:
   - **Si el enlace es válido:** muestra una pantalla de confirmación indicando el nuevo correo electrónico que pasará a asociarse a la cuenta (sin pedir contraseña ni repetir consentimiento) y un botón de envío (_Confirmar cambio de correo_, `POST /cuenta/cambio-email/{token}`, protegido con CSRF para evitar ejecuciones por escáneres de correo en `GET`). Al confirmarse, revalida que `nuevo_email` sigue libre entre `deleted_at IS NULL`, actualiza **`users.email = token.nuevo_email`**, elimina físicamente el token, cierra todas las sesiones activas en `sessions` y anula `remember_token = NULL`, y **redirige a `/login`** con mensaje de confirmación para iniciar sesión con el nuevo correo y su contraseña habitual.
   - **Si el enlace es inválido, inexistente o ha caducado:** muestra una pantalla de error clara (_"Este enlace de confirmación de correo no es válido o ha caducado"_) indicando que su correo anterior sigue intacto y que puede volver a solicitar el cambio desde `/mi-cuenta` (o `/admin/mi-cuenta`).
@@ -258,7 +258,7 @@ _(Rutas orientativas sujetas al enrutado final de la fase de implementación. **
 
 ### 8. `GET /cuenta/cambio-email/{token}`
 
-- **Acceso:** Público **sin middleware `guest`** (accesible con o sin sesión abierta; compartido para `rol = 'cliente'` y `rol = 'administradora'`).
+- **Acceso:** Público **sin middleware `guest`** (accesible con o sin sesión abierta; compartido para `rol = 'cliente'` y `rol = 'admin'`).
 - **Validaciones en servidor (solo lectura, sin consumir el token):**
   - Calcula `sha256({token})` y verifica si existe en `TOKENS_ACCESO` con `tipo = 'cambio_email'`, `nuevo_email IS NOT NULL`, `fecha_hora_expiracion > NOW()`, `users.deleted_at IS NULL` y `users.estado = 'activo'`.
 - **Respuesta:**
@@ -277,13 +277,13 @@ _(Rutas orientativas sujetas al enrutado final de la fase de implementación. **
   - `password` (obligatorio).
   - `remember` (booleano, **opcional**).
 - **Validaciones estrictas en servidor:**
-  1. Si `CONFIGURACIONES.instalacion_completada = false`: aceptar únicamente el acceso de la cuenta `rol = 'administradora'` con su correo y contraseña provisional (rechazando cualquier otro intento con mensaje genérico) y redirigir obligatoriamente a **`/admin/primer-acceso`**.
+  1. Si `CONFIGURACIONES.instalacion_completada = false`: aceptar únicamente el acceso de la cuenta `rol = 'admin'` con su correo y contraseña provisional (rechazando cualquier otro intento con mensaje genérico) y redirigir obligatoriamente a **`/admin/primer-acceso`**.
   2. Comprobar si existe un usuario no eliminado (`users.deleted_at IS NULL`) con ese `email` y si se encuentra en **`estado = 'pendiente_activacion'`**; en tal caso, rechazar el acceso devolviendo el mensaje específico indicando que **debe confirmar su correo electrónico** (para activar o reactivar su cuenta).
   3. Verificar que la contraseña coincide con el hash almacenado (`Bcrypt` / `Argon2`) y que el usuario no está eliminado lógicamente (`users.deleted_at IS NULL`, aplicado automáticamente por `SoftDeletes`) y su estado es **`estado = 'activo'`** (permitiendo acceder tanto si `bloqueado = false` como si `bloqueado = true`).
 - **Acciones si es válido (`302 Found`):**
   - Regenera el identificador de sesión en `sessions` (prevención de _session fixation_) y asocia `user_id`.
   - Si `remember = true` (y `instalacion_completada = true`), genera/almacena el token persistente en `users.remember_token` y emite la cookie cifrada `HttpOnly` / `SameSite`.
-  - Redirige a **`/admin/primer-acceso`** (si `instalacion_completada = false`), a **`/`** (si `rol = 'cliente'`) o a **`/admin`** (que redirige a `/admin/citas`, si `rol = 'administradora'`).
+  - Redirige a **`/admin/primer-acceso`** (si `instalacion_completada = false`), a **`/`** (si `rol = 'cliente'`) o a **`/admin`** (que redirige a `/admin/citas`, si `rol = 'admin'`).
 - **Errores:**
   - Devuelve a `/login` con el aviso específico de confirmación de correo si `estado = 'pendiente_activacion'`, o con mensaje genérico de credenciales incorrectas en el resto de fallos (y `429 Too Many Requests` si se supera el límite de intentos).
 
@@ -329,7 +329,7 @@ _(Rutas orientativas sujetas al enrutado final de la fase de implementación. **
   - `email` (obligatorio, formato email).
 - **Validaciones estrictas en servidor:**
   1. Verificar que no se ha superado el límite de solicitudes recientes (_rate limit_).
-  2. Comprobar si existe un usuario (`rol = 'cliente'` o `rol = 'administradora'`) con ese `email` que tenga **`users.deleted_at IS NULL`** (aplicado automáticamente por `SoftDeletes`) y **`users.estado = 'activo'`** (con `bloqueado = false` o `true`; excluyendo `'sin_acceso'`, `'pendiente_activacion'` y usuarios eliminados lógicamente).
+  2. Comprobar si existe un usuario (`rol = 'cliente'` o `rol = 'admin'`) con ese `email` que tenga **`users.deleted_at IS NULL`** (aplicado automáticamente por `SoftDeletes`) y **`users.estado = 'activo'`** (con `bloqueado = false` o `true`; excluyendo `'sin_acceso'`, `'pendiente_activacion'` y usuarios eliminados lógicamente).
 - **Acciones (`200 OK` / `302 Found`):**
   - Si el usuario existe y cumple las condiciones: elimina físicamente cualquier token previo en `TOKENS_ACCESO` con `tipo = 'recuperacion'` para ese usuario, genera un nuevo token aleatorio seguro, almacena su hash SHA-256 en `TOKENS_ACCESO` (`tipo = 'recuperacion'`) con vigencia de **`60 minutos`** (centralizada en el archivo de configuración general) y envía el correo automático con el enlace `/recuperacion/{token_claro}`.
   - Responde siempre con el **mismo mensaje neutro** (_"Si esa dirección de correo corresponde a una cuenta válida, recibirás un correo con el enlace de recuperación"_), sin revelar si la cuenta existe o su estado interno.
@@ -355,7 +355,7 @@ _(Rutas orientativas sujetas al enrutado final de la fase de implementación. **
 
 ### 15. `POST /cuenta/cambio-email/{token}`
 
-- **Acceso:** Público **sin middleware `guest`** (middleware `web`, protegido con token CSRF y _rate limiting_; compartido para `rol = 'cliente'` y `rol = 'administradora'`, accesible con o sin sesión abierta).
+- **Acceso:** Público **sin middleware `guest`** (middleware `web`, protegido con token CSRF y _rate limiting_; compartido para `rol = 'cliente'` y `rol = 'admin'`, accesible con o sin sesión abierta).
 - **Validaciones y acciones en servidor (dentro de transacción con bloqueo de fila, `302 Found`):**
   1. Calcula `sha256({token})` y comprueba nuevamente que existe en `TOKENS_ACCESO` con `tipo = 'cambio_email'`, `nuevo_email IS NOT NULL`, `fecha_hora_expiracion > NOW()`, `users.deleted_at IS NULL` y `users.estado = 'activo'`.
   2. Revalida que `token.nuevo_email` sigue siendo único entre usuarios con `deleted_at IS NULL` (excluyendo al propio usuario); si fue ocupado entretanto, rechaza con mensaje claro sin alterar `users.email`.
@@ -449,7 +449,7 @@ _(Todos los endpoints de este bloque se registran en `routes/web.php` —sin pre
 
 ### 22. `POST /cuenta/baja/solicitar`
 
-- **Acceso:** Usuario autenticado desde `/mi-cuenta` (middleware `web`, `auth`, protegido con CSRF y _rate limiting_; **exclusivamente `rol = 'cliente'`**, `estado = 'activo'`, con `bloqueado = false` o `true`; prohibido para `rol = 'administradora'`).
+- **Acceso:** Usuario autenticado desde `/mi-cuenta` (middleware `web`, `auth`, protegido con CSRF y _rate limiting_; **exclusivamente `rol = 'cliente'`**, `estado = 'activo'`, con `bloqueado = false` o `true`; prohibido para `rol = 'admin'`).
 - **Parámetros de entrada (JSON):**
   - `confirmacion_doble` (`boolean = true`, como respaldo de la doble confirmación exigida en la modal de `/mi-cuenta`).
 - **Acciones en servidor (`200 OK`):**

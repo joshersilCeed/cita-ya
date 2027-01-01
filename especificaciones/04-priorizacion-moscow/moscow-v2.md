@@ -62,7 +62,7 @@ Los **39 requisitos funcionales (`FR-001` a `FR-039`)** coinciden íntegramente 
 | :--- | :--- | :---: | :---: | :--- |
 | **`FR-001`** | Interfaz, avisos, validaciones y correos en `es-ES` mediante archivos de traducciones e importes en la moneda aplicable (`CONFIGURACIONES.moneda`, `EUR` / `€` por defecto; `moneda` congelada en citas previas). | Bajo | **`M`** | Base transversal desde el inicio para las vistas y correos implementados. |
 | **`FR-002`** | Archivo centralizado `config/citaya.php` con valores por defecto (incl. `moneda = 'EUR'` y catálogo `EUR`/`USD`), vigencias de tokens, longitud de clave, `+34`, granularidad `1 min` y zona `Europe/Madrid`. | Bajo | **`M`** | Mantiene centralizadas las constantes sin acoplarlas al código. |
-| **`FR-003`** | Seeder inicial con cuenta `administradora` desde `.env`, fila de `CONFIGURACIONES` y regla inicial de recordatorio (`120 min`). | Bajo | **`M`** | Aprovisiona la cuenta admin y los valores operativos iniciales. |
+| **`FR-003`** | Seeder inicial con cuenta con rol `admin` desde `.env`, fila de `CONFIGURACIONES` y regla inicial de recordatorio (`120 min`). | Bajo | **`M`** | Aprovisiona la cuenta admin y los valores operativos iniciales. |
 | **`FR-004`** | Bloqueo global mientras `instalacion_completada = false` y wizard obligatorio `/admin/primer-acceso`. | Medio | **`C`** | Cubierto en la práctica mediante el cambio de contraseña en `/admin/mi-cuenta` (`FR-019`) dentro de `M`. |
 
 #### Bloque B — Navegación común, autenticación y seguridad de acceso
@@ -70,7 +70,7 @@ Los **39 requisitos funcionales (`FR-001` a `FR-039`)** coinciden íntegramente 
 | FR | Resumen funcional (`spec.md`) | Esfuerzo | Prioridad | Desglose / Criterio de alcance |
 | :--- | :--- | :---: | :---: | :--- |
 | **`FR-005`** | Cabecera pública común (acceso a `/login` o menú desplegable del usuario autenticado). | Bajo | **`M`** | En `M` incluye *Cerrar sesión* (y añade *Mi cuenta* si se implementa `FR-018` en `S`). |
-| **`FR-006`** | Panel `/admin/*` exclusivo para `administradora`, redirección `/admin` → `/admin/citas`, cabecera y barra lateral. | Bajo | **`M`** | La barra lateral muestra únicamente las secciones activas en cada entrega. |
+| **`FR-006`** | Panel `/admin/*` exclusivo para `admin`, redirección `/admin` → `/admin/citas`, cabecera y barra lateral. | Bajo | **`M`** | La barra lateral muestra únicamente las secciones activas en cada entrega. |
 | **`FR-007`** | `/login` (email + contraseña, *Recuérdame*, *rate limiting*, mensajes genéricos y aviso/reenvío si `pendiente_activacion`). | Medio | **`M`** | Núcleo de autenticación completo. |
 | **`FR-008`** | Recuperación de contraseña desde `/login` vía `/recuperacion/{token}` (`60 min`, respuesta neutra, invalida sesiones). | Medio | **`S`** | Ampliación prioritaria dentro del bloque **`S-1`**. |
 | **`FR-009`** | Enlaces por email de un solo uso que no mutan en `GET`, exigen confirmación `POST` y se eliminan al consumirse. | Bajo | **`M`** | Aplicado en `M` a `/activacion/{token}` y reutilizable en `S` y `C`. |
@@ -154,7 +154,7 @@ El bloque **`M` por sí solo** (sin necesidad de completar `S` ni `C`) cubre de 
 
 | Módulo 2º DAW | Cobertura garantizada por los requisitos `M` |
 | :--- | :--- |
-| **DWES** _(Entorno Servidor)_ y **Bases de Datos** | Arquitectura MVC en Laravel, modelado relacional en MySQL (`1:N`, `N:M`, `SoftDeletes`, índices compuestos), Eloquent ORM, sesiones persistentes en BD (_Remember Me_), control de acceso por roles (`administradora`/`cliente`), tokens SHA-256 de un solo uso con confirmación `POST`, transacciones con control de concurrencia `409`, algoritmo de disponibilidad efectiva y envío automatizado de correos (n.º 2, 5 y 6). _(Con `S-2` se añade Cron/Scheduler)._ |
+| **DWES** _(Entorno Servidor)_ y **Bases de Datos** | Arquitectura MVC en Laravel, modelado relacional en MySQL (`1:N`, `N:M`, `SoftDeletes`, índices compuestos), Eloquent ORM, sesiones persistentes en BD (_Remember Me_), control de acceso por roles (`admin`/`cliente`), tokens SHA-256 de un solo uso con confirmación `POST`, transacciones con control de concurrencia `409`, algoritmo de disponibilidad efectiva y envío automatizado de correos (n.º 2, 5 y 6). _(Con `S-2` se añade Cron/Scheduler)._ |
 | **DWEC** _(Entorno Cliente)_ | JavaScript modular por vista para la agenda semanal interactiva (navegación semanal y peticiones AJAX de intervalos ocupados), buscador precargado de servicios compatibles con _badges_, cálculo dinámico de disponibilidad según duración acumulada, ajuste horario al minuto y modales accesibles de confirmación y anulación. |
 | **DIW** _(Diseño de Interfaces Web)_ | Maquetación _responsive Mobile-First_ (estética neutra en sprints funcionales y acabado visual definitivo en el sprint final de diseño), jerarquía visual de estados de agenda, tablas compactables, navegación coherente, accesibilidad básica (WCAG 2.1 A/AA) e internacionalización `es-ES`. |
 | **DAW** _(Despliegue de Aplicaciones Web)_ | Control de versiones con Git/GitHub (flujo por ramas de sprint con `merge --no-ff` y etiquetas), entorno contenerizado con Docker/Laravel Sail, secretos externalizados en `.env` y despliegue en producción en subdominio independiente con HTTPS/SSL. _(Con `S-2` se suma configuración de tareas programadas Cron)._ |

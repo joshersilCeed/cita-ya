@@ -16,7 +16,7 @@
 <span style="margin-left: 20px; color: #008000;">Donde =&gt;</span><br>
 <span style="margin-left: 40px; color: #008000;">email es único <mark style="background-color: #ffff00;">entre usuarios no eliminados (deleted_at IS NULL)</mark> y ACEPTA NULOS (MySQL permite múltiples NULL; nulo en fichas sin acceso web o dependientes; validado en capa de aplicación con posible respaldo en MySQL 8 mediante columna virtual generada <code>activo_flag</code> + <code>UNIQUE(email, activo_flag)</code>)</span><br>
 <span style="margin-left: 40px; color: #008000;">password ACEPTA NULOS (hash Bcrypt/Argon2; mínimo 8 caracteres centralizado en archivo de configuración; nulo hasta activar la cuenta; <mark style="background-color: #ffff00;">se conserva intacto si la administradora vacía el email pasando a sin_acceso</mark>)</span><br>
-<span style="margin-left: 40px; color: #008000;">rol es un campo <mark style="background-color: #ffff00;">NUMERADO[‘administradora’, ‘cliente’]</mark></span><br>
+<span style="margin-left: 40px; color: #008000;">rol es un campo <mark style="background-color: #ffff00;">NUMERADO[‘admin’, ‘cliente’]</mark></span><br>
 <span style="margin-left: 40px; color: #008000;">estado es un campo <mark style="background-color: #ffff00;">NUMERADO[‘sin_acceso’, ‘pendiente_activacion’, ‘activo’]</mark> (ciclo de acceso web)</span><br>
 <span style="margin-left: 40px; color: #008000;">bloqueado es de tipo BOOLEAN (<mark style="background-color: #ffff00;">por defecto false; independiente de estado; nunca se pierde al vaciar/cambiar email ni al aplicar Soft Delete RGPD</mark>)</span><br>
 <span style="margin-left: 40px; color: #008000;">fecha_hora_registro es de tipo DATETIME</span><br>
@@ -52,14 +52,14 @@
 <span style="margin-left: 40px; color: #008000;">precio_total es de tipo DECIMAL(6,2) (NOT NULL, CHECK precio_total &gt;= 0; <mark style="background-color: #ffff00;">congelado al confirmar la cita como suma de los servicios seleccionados</mark>)</span><br>
 <span style="margin-left: 40px; color: #008000;">moneda es un campo <mark style="background-color: #ffff00;">NUMERADO[‘EUR’, ‘USD’]</mark> (NOT NULL, ISO 4217; <mark style="background-color: #ffff00;">copiada de CONFIGURACIONES.moneda y congelada al confirmar la cita, sin conversión automática si cambia la configuración</mark>)</span><br>
 <span style="margin-left: 40px; color: #008000;">estado es un campo <mark style="background-color: #ffff00;">NUMERADO[‘activa’, ‘cancelada’]</mark></span><br>
-<span style="margin-left: 40px; color: #008000;">creada_por es un campo <mark style="background-color: #ffff00;">NUMERADO[‘cliente’, ‘administradora’]</mark></span><br>
+<span style="margin-left: 40px; color: #008000;">creada_por es un campo <mark style="background-color: #ffff00;">NUMERADO[‘cliente’, ‘admin’]</mark></span><br>
 <span style="margin-left: 40px; color: #008000;">fecha_hora_creacion es de tipo DATETIME</span><br>
 <span style="margin-left: 40px; color: #008000;">sexo_contacto es un campo <mark style="background-color: #ffff00;">NUMERADO[‘hombre’, ‘mujer’]</mark> y ACEPTA NULOS (<mark style="background-color: #ffff00;">obligatorio en citas sin cliente registrado, usuario_id IS NULL; NULL cuando existe usuario_id</mark>)</span><br>
 <span style="margin-left: 40px; color: #008000;">nombre_contacto ACEPTA NULOS</span><br>
 <span style="margin-left: 40px; color: #008000;">telefono_contacto ACEPTA NULOS (normalizado a formato canónico E.164 aceptando 9 dígitos españoles con <code>+34</code> por defecto o prefijo internacional <code>+...</code>, sin restricción de unicidad en CITAS)</span><br>
 <span style="margin-left: 40px; color: #008000;">email_contacto ACEPTA NULOS</span><br>
 <span style="margin-left: 40px; color: #008000;">notas ACEPTA NULOS (solo visible y editable por la administradora)</span><br>
-<span style="margin-left: 40px; color: #008000;">cancelada_por es un campo <mark style="background-color: #ffff00;">NUMERADO[‘cliente’, ‘administradora’]</mark> y ACEPTA NULOS</span><br>
+<span style="margin-left: 40px; color: #008000;">cancelada_por es un campo <mark style="background-color: #ffff00;">NUMERADO[‘cliente’, ‘admin’]</mark> y ACEPTA NULOS</span><br>
 <span style="margin-left: 40px; color: #008000;">motivo_cancelacion ACEPTA NULOS</span><br>
 <span style="margin-left: 40px; color: #008000;">fecha_hora_cancelacion es de tipo DATETIME y ACEPTA NULOS</span><br>
 <span style="margin-left: 40px; color: #008000;">incidencia es un campo <mark style="background-color: #ffff00;">NUMERADO[‘inasistencia’, ‘retraso’]</mark> y ACEPTA NULOS</span><br>

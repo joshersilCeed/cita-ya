@@ -1,6 +1,6 @@
 # Rutas Privadas y Endpoints de Administración — CitaYa (MVP)
 
-> **Alcance:** Este documento recoge todas las vistas del panel de administración accesibles en el navegador y los endpoints backend correspondientes en el MVP de **CitaYa** (primer acceso de configuración inicial de contraseña, agenda semanal administrativa, gestión de citas, clientes y perfiles dependientes, horario semanal, excepciones de agenda, catálogo de servicios, consulta de los 11 emails automáticos, reglas de recordatorio, configuración general, incidencias y gestión de cuenta propia en `/admin/mi-cuenta`). **El acceso está restringido exclusivamente a la administradora (`users.rol = 'administradora'`)**, operando siempre bajo el prefijo `/admin`. Las referencias a *query strings* para trasladar estado entre vistas se plantean como **posibilidad orientativa de implementación** para un enfoque clásico con Blade y JS nativo, sin carácter vinculante si en la fase de desarrollo se optara por Livewire u otro mecanismo equivalente.
+> **Alcance:** Este documento recoge todas las vistas del panel de administración accesibles en el navegador y los endpoints backend correspondientes en el MVP de **CitaYa** (primer acceso de configuración inicial de contraseña, agenda semanal administrativa, gestión de citas, clientes y perfiles dependientes, horario semanal, excepciones de agenda, catálogo de servicios, consulta de los 11 emails automáticos, reglas de recordatorio, configuración general, incidencias y gestión de cuenta propia en `/admin/mi-cuenta`). **El acceso está restringido exclusivamente a la administradora (`users.rol = 'admin'`)**, operando siempre bajo el prefijo `/admin`. Las referencias a *query strings* para trasladar estado entre vistas se plantean como **posibilidad orientativa de implementación** para un enfoque clásico con Blade y JS nativo, sin carácter vinculante si en la fase de desarrollo se optara por Livewire u otro mecanismo equivalente.
 
 ---
 
@@ -25,13 +25,13 @@ Todas las páginas de administración (una vez completada la instalación inicia
   - El enlace activo correspondiente a la sección actual se distingue visualmente mediante estilos diferenciados.
 - **Acceso, instalación inicial pendiente y redirección de entrada (`/admin`):**
   - Mientras **`CONFIGURACIONES.instalacion_completada = false`**, cualquier petición a `/admin/*` sin sesión redirige a `/login` y, si la administradora se ha autenticado con su contraseña provisional, cualquier ruta distinta de `/admin/primer-acceso` y `POST /logout` redirige obligatoriamente a **`/admin/primer-acceso`**.
-  - Con `instalacion_completada = true`, al iniciar sesión en `/login` con `rol = 'administradora'` (o al acceder directamente a `/admin`), el sistema redirige automáticamente a **`/admin/citas`** (la agenda semanal como vista principal por defecto). Si un usuario no autenticado intenta acceder a cualquier ruta `/admin/*` es redirigido a `/login`; si accede un usuario autenticado con `rol = 'cliente'`, se deniega el acceso (`403 Forbidden` o redirección a `/`).
+  - Con `instalacion_completada = true`, al iniciar sesión en `/login` con `rol = 'admin'` (o al acceder directamente a `/admin`), el sistema redirige automáticamente a **`/admin/citas`** (la agenda semanal como vista principal por defecto). Si un usuario no autenticado intenta acceder a cualquier ruta `/admin/*` es redirigido a `/login`; si accede un usuario autenticado con `rol = 'cliente'`, se deniega el acceso (`403 Forbidden` o redirección a `/`).
 
 ---
 
 ## Vista 0: `/admin/primer-acceso` — Establecimiento inicial obligatorio de contraseña de la administradora
 
-- **Acceso:** Exclusivamente para la cuenta `rol = 'administradora'` autenticada con su contraseña provisional mientras **`CONFIGURACIONES.instalacion_completada = false`**. Una vez establecida su contraseña definitiva (`instalacion_completada = true`), esta vista queda **permanentemente inaccesible** (redirige a `/admin/citas`).
+- **Acceso:** Exclusivamente para la cuenta `rol = 'admin'` autenticada con su contraseña provisional mientras **`CONFIGURACIONES.instalacion_completada = false`**. Una vez establecida su contraseña definitiva (`instalacion_completada = true`), esta vista queda **permanentemente inaccesible** (redirige a `/admin/citas`).
 - **Interfaz aislada:** **no muestra el *sidebar* ni enlace a `/admin/mi-cuenta` ni al resto de secciones**; presenta únicamente el botón de *logout* y un formulario obligatorio con `password` (mínimo **8 caracteres**, distinta de la contraseña provisional del `.env`) y `password_confirmation` (coincidente).
 - **Resultado:** al enviarse con éxito (`POST /admin/primer-acceso`), guarda el nuevo hash en `users.password`, actualiza **`CONFIGURACIONES.instalacion_completada = true`**, regenera la sesión y redirige a `/admin/citas`, desbloqueando todas las vistas públicas y administrativas.
 
@@ -90,7 +90,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
     - **Validación de cambio de sexo:** si el nuevo cliente tiene el mismo `sexo`, siempre se permite. Si tiene un **`sexo` distinto**, el sistema comprueba los servicios asignados: **si todos tienen `sexo_aplicable = 'ambos'` (ninguno afectado), permite cambiar de cliente**; si **al menos un servicio resulta incompatible**, impide la selección (marcando los nodos incompatibles como no seleccionables en la tabla y mostrando aviso claro emplazando a volver a `/admin/citas`).
     - Al seleccionar un cliente válido, sus datos (`name`, `teléfono`, `email`, `sexo`, y si es dependiente su condición y el contacto del tutor que recibirá las notificaciones) se muestran en **modo solo lectura** (los datos del cliente solo se editan en `/admin/clientes`).
   - **Sin cliente registrado:** si no hay cliente seleccionado, registra obligatoriamente **`sexo_contacto`** (`hombre`/`mujer`, tomado del `sexo` seleccionado) y permite introducir manualmente los campos opcionales de contacto de la cita (`nombre_contacto`, `telefono_contacto` —validado y normalizado en formato canónico E.164 con `+34` por defecto o `+...`, sin restricción de unicidad en `CITAS`—, `email_contacto`).
-- **Resto de campos de la cita:** muestra todos los campos de `CITAS` (editables únicamente los que corresponda, como `notas` de la cita; no editables los automáticos como `creada_por = 'administradora'`, `precio_total` y `moneda` calculados/copiados en servidor y congelados al confirmar).
+- **Resto de campos de la cita:** muestra todos los campos de `CITAS` (editables únicamente los que corresponda, como `notas` de la cita; no editables los automáticos como `creada_por = 'admin'`, `precio_total` y `moneda` calculados/copiados en servidor y congelados al confirmar).
 - **Confirmación y conflicto de solapamiento (`409`):** la cita se inserta únicamente al pulsar **Confirmar** (disparando correos de confirmación y habilitando recordatorios al email del cliente, al email del tutor si es dependiente indicando para quién es la cita, o a `email_contacto` con aviso de ignorar si no concertó el servicio). Si otro usuario ocupó el hueco justo antes, muestra error amigable y vuelve a `/admin/citas` conservando precargados sexo, servicios y cliente para elegir otro tramo sin perder datos.
 
 ---
@@ -108,7 +108,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 - **Acciones en la parte inferior:**
   - **Cancelar / Volver:** regresa sin guardar cambios a `/admin/citas` (o `/admin/incidencias` si procede de ahí).
   - **Guardar:** guarda cambios en `notas` y/o `incidencia`.
-  - **Anular cita:** habilitado **únicamente si `estado = 'activa'` y la cita aún no ha comenzado (`fecha_hora_inicio > NOW()`)** (las citas pasadas o ya iniciadas nunca pueden anularse, pero sí etiquetarse con incidencia). Abre una modal de confirmación con campo opcional `motivo_cancelacion`; al confirmar, marca `estado = 'cancelada'`, `cancelada_por = 'administradora'` y `fecha_hora_cancelacion = NOW()`, y envía correo de anulación si dispone de email destinatario válido (cliente con email y `deleted_at IS NULL`, tutor no eliminado con email o `email_contacto`).
+  - **Anular cita:** habilitado **únicamente si `estado = 'activa'` y la cita aún no ha comenzado (`fecha_hora_inicio > NOW()`)** (las citas pasadas o ya iniciadas nunca pueden anularse, pero sí etiquetarse con incidencia). Abre una modal de confirmación con campo opcional `motivo_cancelacion`; al confirmar, marca `estado = 'cancelada'`, `cancelada_por = 'admin'` y `fecha_hora_cancelacion = NOW()`, y envía correo de anulación si dispone de email destinatario válido (cliente con email y `deleted_at IS NULL`, tutor no eliminado con email o `email_contacto`).
 
 ---
 
@@ -133,7 +133,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 ## Vista 2.1: `/admin/clientes/create` — Alta de nuevo cliente (titular o dependiente)
 
 - **Formulario estándar** (sin precarga de tutor por *query string*) reservado exclusivamente a la administradora. Incluye un **aviso informativo claro** diferenciando los campos que serán visibles y editables por el propio cliente/tutor en `/mi-cuenta` (`name`, `email`, `teléfono`, `sexo` en titular; `name` y `sexo` en dependiente) frente a los estrictamente privados (`notas`, `estado`, `bloqueado`).
-- **Campos:** `name` (obligatorio), **`sexo`** (`hombre` / `mujer`, **obligatorio**), `email` (opcional), `telefono` (opcional, normalizado a formato canónico **E.164** aceptando 9 dígitos españoles con `+34` por defecto o prefijo internacional `+...`), `tutor_id` (opcional: selector de cliente titular elegible con `rol = 'cliente'`, `tutor_id IS NULL` y `deleted_at IS NULL`, en un solo nivel; la `administradora` nunca puede ser tutora ni tener dependientes) y `notas` (opcional).
+- **Campos:** `name` (obligatorio), **`sexo`** (`hombre` / `mujer`, **obligatorio**), `email` (opcional), `telefono` (opcional, normalizado a formato canónico **E.164** aceptando 9 dígitos españoles con `+34` por defecto o prefijo internacional `+...`), `tutor_id` (opcional: selector de cliente titular elegible con `rol = 'cliente'`, `tutor_id IS NULL` y `deleted_at IS NULL`, en un solo nivel; la administradora (rol `admin`) nunca puede ser tutora ni tener dependientes) y `notas` (opcional).
 - **Reglas de negocio y estado inicial:**
   - **Si se vincula a un tutor (`tutor_id IS NOT NULL`):** se crea como perfil dependiente en `estado = 'sin_acceso'`, `bloqueado = false`, con `email = NULL` y `telefono = NULL`.
   - **Si es titular sin email:** se crea en `estado = 'sin_acceso'`, `bloqueado = false`, mostrando advertencia clara a la administradora de que el usuario no tendrá acceso web ni recibirá correos.
@@ -286,7 +286,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 
 ## Vista 10: `/admin/mi-cuenta` — Gestión de cuenta propia de la administradora
 
-- **Acceso:** Exclusivamente para la administradora autenticada (`rol = 'administradora'`, `estado = 'activo'`, `CONFIGURACIONES.instalacion_completada = true`), accesible tanto desde el ***dropdown* de la cabecera** como desde la **10.ª sección del *sidebar***.
+- **Acceso:** Exclusivamente para la administradora autenticada (`rol = 'admin'`, `estado = 'activo'`, `CONFIGURACIONES.instalacion_completada = true`), accesible tanto desde el ***dropdown* de la cabecera** como desde la **10.ª sección del *sidebar***.
 - **Sin perfiles dependientes ni baja RGPD:** la administradora nunca puede tener perfiles dependientes vinculados ni darse de baja desde la web (no existe ningún botón de *"Darme de baja"* en la zona administrativa).
 - **Campos mostrados:**
   - **Editables (`PUT /admin/mi-cuenta`):** `name` (obligatorio), `email` (obligatorio, **nunca vaciable**, único entre `deleted_at IS NULL`), `telefono` (opcional, normalizado a E.164 aceptando 9 dígitos españoles con `+34` por defecto o prefijo internacional `+...`, único entre `deleted_at IS NULL`), `sexo` (`hombre`/`mujer`, obligatorio) y `notas` (opcional).
@@ -298,7 +298,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 
 # PARTE II — ENDPOINTS A IMPLEMENTAR
 
-*(Rutas alineadas con las convenciones estándar de **`Route::resource` en Laravel** —formularios de edición en `GET /admin/{recurso}/{param}/edit` con `->except(['show'])` en `servicios`, `horario-semanal`, `excepciones-agenda` y `recordatorios`; `->except(['show', 'destroy'])` en `clientes`; `->only(['index', 'create', 'store', 'show', 'update'])` en `citas` manteniendo `show` en `GET /admin/citas/{cita}` para detalle, notas y anulación; y rutas explícitas en `/admin/mi-cuenta`—. **Todas las rutas se registran en `routes/web.php` bajo el prefijo `/admin`** con middleware `web`, `auth` y verificación estricta de `users.rol = 'administradora'`, protección CSRF en todas las operaciones de escritura y **Route Model Binding** donde corresponda. El inicio/cierre de sesión y la recuperación de contraseña reutilizan los endpoints compartidos `/login`, `POST /logout` y `/recuperacion/*` documentados en `rutas_publicas.md`).*
+*(Rutas alineadas con las convenciones estándar de **`Route::resource` en Laravel** —formularios de edición en `GET /admin/{recurso}/{param}/edit` con `->except(['show'])` en `servicios`, `horario-semanal`, `excepciones-agenda` y `recordatorios`; `->except(['show', 'destroy'])` en `clientes`; `->only(['index', 'create', 'store', 'show', 'update'])` en `citas` manteniendo `show` en `GET /admin/citas/{cita}` para detalle, notas y anulación; y rutas explícitas en `/admin/mi-cuenta`—. **Todas las rutas se registran en `routes/web.php` bajo el prefijo `/admin`** con middleware `web`, `auth` y verificación estricta de `users.rol = 'admin'`, protección CSRF en todas las operaciones de escritura y **Route Model Binding** donde corresponda. El inicio/cierre de sesión y la recuperación de contraseña reutilizan los endpoints compartidos `/login`, `POST /logout` y `/recuperacion/*` documentados en `rutas_publicas.md`).*
 
 ## A) Endpoints de Vistas (HTML) y Redirección de Entrada
 
@@ -418,7 +418,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 
 ## B) Endpoints de Datos (AJAX / JSON) y Acciones de Escritura (`routes/web.php`)
 
-*(Todos los endpoints de escritura están protegidos con CSRF, middleware `web`, `auth` y verificación de `rol = 'administradora'`. Ante errores de validación en envíos de formulario, Laravel conserva los valores introducidos mediante `back()->withInput()->withErrors(...)` para no resetear ningún formulario).*
+*(Todos los endpoints de escritura están protegidos con CSRF, middleware `web`, `auth` y verificación de `rol = 'admin'`. Ante errores de validación en envíos de formulario, Laravel conserva los valores introducidos mediante `back()->withInput()->withErrors(...)` para no resetear ningún formulario).*
 
 ### Bloque 0 — Instalación Inicial y Cuenta Propia de la Administradora
 
@@ -465,7 +465,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
   4. `[fecha_hora_inicio, fecha_hora_fin]` encaja íntegramente dentro de un tramo activo efectivo (`HORARIOS_SEMANALES` + `EXCEPCIONES_AGENDA` `apertura` − `cierre`).
   5. Ausencia de solapamiento con cualquier otra cita en `estado = 'activa'` (`fecha_hora_inicio < nueva_fin AND fecha_hora_fin > nueva_inicio`).
 - **Acciones si es válido (`201 Created` / `302 Found`):**
-  - Inserta en `CITAS` (`estado = 'activa'`, `creada_por = 'administradora'`, `fecha_hora_creacion = NOW()`, `precio_total`, `moneda`, y `sexo_contacto` si `usuario_id IS NULL`) y en `cita_servicio`.
+  - Inserta en `CITAS` (`estado = 'activa'`, `creada_por = 'admin'`, `fecha_hora_creacion = NOW()`, `precio_total`, `moneda`, y `sexo_contacto` si `usuario_id IS NULL`) y en `cita_servicio`.
   - Dispara el correo de confirmación (y habilita recordatorios automáticos) al destinatario aplicable: email del cliente, email del tutor si es dependiente (indicando para quién es la cita), o `email_contacto` si la cita no tiene cliente registrado.
   - Si se creó **sin `usuario_id`**, devuelve en sesión *flash* (o JSON) los datos de contacto y `cita_id` para abrir en `/admin/citas` la modal opcional de alta rápida de usuario.
 - **Errores:** ante conflicto de solapamiento (`409 Conflict` / redirección con flash de error), vuelve a `/admin/citas` conservando precargados `sexo`, `servicios[]` y `usuario_id`.
@@ -494,7 +494,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 - **Validaciones estrictas en servidor:**
   1. Verificar que `$cita->estado === 'activa'` y que **aún no se ha iniciado (`$cita->fecha_hora_inicio > NOW()`)**; rechaza con `422` en citas pasadas o ya iniciadas (no aplica `minutos_antelacion_cancelacion`).
 - **Acciones (`200 OK` / `302 Found`):**
-  - Actualiza `CITAS`: `estado = 'cancelada'`, `cancelada_por = 'administradora'`, `motivo_cancelacion` (o `NULL` si vacío) y `fecha_hora_cancelacion = NOW()`.
+  - Actualiza `CITAS`: `estado = 'cancelada'`, `cancelada_por = 'admin'`, `motivo_cancelacion` (o `NULL` si vacío) y `fecha_hora_cancelacion = NOW()`.
   - Envía correo automático de cancelación (n.º 6, cargando los servicios con `withTrashed()` para mostrar únicamente el `<nombre del servicio>` limpio al cliente) si existe email destinatario válido (cliente con email y `deleted_at IS NULL`, tutor con email y `deleted_at IS NULL` si es dependiente indicando para quién era la cita, o `email_contacto`).
 
 ---
@@ -506,7 +506,7 @@ Todas las búsquedas en esta vista se ejecutan **en el lado del navegador** sobr
 - **Parámetros de entrada:** `name` (obligatorio), `sexo` (`'hombre'`|`'mujer'`, obligatorio), `email` (opcional), `telefono` (opcional), `tutor_id` (opcional), `notas` (opcional).
 - **Validaciones estrictas en servidor:**
   1. Normalizar `telefono` a formato canónico **E.164** (`+34` por defecto para 9 dígitos españoles o prefijo internacional `+...`) y validar unicidad de `email` y `telefono` **únicamente entre usuarios con `deleted_at IS NULL`** *(con posible respaldo físico en MySQL 8 mediante columna virtual generada `activo_flag` + `UNIQUE(email, activo_flag)` y `UNIQUE(telefono, activo_flag)`)*.
-  2. Si se informa `tutor_id`, verificar que el tutor existe con `rol = 'cliente'`, `tutor_id IS NULL` y `deleted_at IS NULL` (un solo nivel; nunca `administradora`) y forzar `email = NULL`, `telefono = NULL`, `estado = 'sin_acceso'`, `bloqueado = false`.
+  2. Si se informa `tutor_id`, verificar que el tutor existe con `rol = 'cliente'`, `tutor_id IS NULL` y `deleted_at IS NULL` (un solo nivel; nunca el rol `admin`) y forzar `email = NULL`, `telefono = NULL`, `estado = 'sin_acceso'`, `bloqueado = false`.
 - **Acciones (`201 Created` / `302 Found`):**
   - Inserta en `users` (`rol = 'cliente'`, `bloqueado = false`, `fecha_hora_registro = NOW()`).
   - Si es titular con `email`: `estado = 'pendiente_activacion'`, genera token aleatorio (SHA-256 en `TOKENS_ACCESO`, `tipo = 'activacion'`, vigencia `72 h` desde configuración general) y envía el correo de **Activación inicial (Plantilla n.º 2)** con `/activacion/{token}`.

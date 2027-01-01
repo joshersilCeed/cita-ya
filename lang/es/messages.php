@@ -7,7 +7,7 @@ return [
     'errors.excepcion_agenda_not_found' => 'Excepción de agenda no encontrada',
     'errors.cliente_not_found' => 'Cliente no encontrado',
     'errors.cita_not_found' => 'Cita no encontrada',
-    'errors.administradora_not_found' => 'Cuenta de administradora no encontrada',
+    'errors.admin_not_found' => 'Cuenta de administrador/a no encontrada',
     'fallbacks.usuario_sin_cuenta' => 'Sin cuenta',
     'fallbacks.servicio_eliminado' => ':nombre (eliminado en :fecha)',
 
@@ -124,7 +124,7 @@ return [
     'estados.hombre' => 'Hombre',
     'estados.mujer' => 'Mujer',
     'estados.ambos' => 'Ambos',
-    'estados.administradora' => 'Administradora',
+    'estados.admin' => 'Administrador/a',
     'estados.cliente' => 'Cliente',
     'estados.sin_cuenta' => 'Sin cuenta',
 
@@ -260,10 +260,10 @@ return [
 
     // Admin: Mi cuenta (/admin/mi-cuenta)
     'mi_cuenta.title' => 'Mi cuenta',
-    'mi_cuenta.subtitle' => 'Autogestión de los datos básicos y contraseña de la administradora.',
+    'mi_cuenta.subtitle' => 'Autogestión de los datos básicos y contraseña del/la administrador/a.',
     'mi_cuenta.section_profile' => 'Datos personales',
     'mi_cuenta.section_readonly' => 'Datos de cuenta (solo lectura)',
     'mi_cuenta.section_password' => 'Cambiar contraseña',
     'mi_cuenta.email_readonly_hint' => 'El correo electrónico se muestra en modo solo lectura en el MVP.',
-    'mi_cuenta.no_delete_notice' => 'La cuenta de administradora no dispone de opción de baja desde la web.',
+    'mi_cuenta.no_delete_notice' => 'La cuenta de administrador/a no dispone de opción de baja desde la web.',
 ];

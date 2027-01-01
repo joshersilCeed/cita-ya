@@ -19,14 +19,14 @@ return new class extends Migration
             $table->decimal('precio_total', 6, 2);
             $table->enum('moneda', ['EUR', 'USD']);
             $table->enum('estado', ['activa', 'cancelada']);
-            $table->enum('creada_por', ['cliente', 'administradora']);
+            $table->enum('creada_por', ['cliente', 'admin']);
             $table->dateTime('fecha_hora_creacion');
             $table->enum('sexo_contacto', ['hombre', 'mujer'])->nullable();
             $table->string('nombre_contacto')->nullable();
             $table->string('telefono_contacto', 20)->nullable();
             $table->string('email_contacto')->nullable();
             $table->text('notas')->nullable();
-            $table->enum('cancelada_por', ['cliente', 'administradora'])->nullable();
+            $table->enum('cancelada_por', ['cliente', 'admin'])->nullable();
             $table->string('motivo_cancelacion')->nullable();
             $table->dateTime('fecha_hora_cancelacion')->nullable();
             $table->enum('incidencia', ['inasistencia', 'retraso'])->nullable();

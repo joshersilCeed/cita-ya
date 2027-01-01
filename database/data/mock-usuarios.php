@@ -6,7 +6,7 @@ return [
         'nombre' => 'admin',
         'email' => 'admin@example.com',
         'password' => '$2y$12$KqIktB3ct1tNbjbnUIT/pexe32xQ6shznTaGJ9iLet.AAN0LC93kG',
-        'rol' => 'administradora',
+        'rol' => 'admin',
         'estado' => 'activo',
         'bloqueado' => false,
         'fecha_hora_registro' => '2026-10-01 09:00:00',

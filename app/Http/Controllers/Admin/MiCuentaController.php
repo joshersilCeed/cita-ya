@@ -13,14 +13,14 @@ class MiCuentaController extends Controller
      */
     public function show(): View
     {
-        $administradora = User::query()
-            ->where('rol', 'administradora')
+        $admin = User::query()
+            ->where('rol', 'admin')
             ->first();
 
-        if (! $administradora) {
-            abort(404, __('messages.errors.administradora_not_found'));
+        if (! $admin) {
+            abort(404, __('messages.errors.admin_not_found'));
         }
 
-        return view('admin.mi-cuenta.show', compact('administradora'));
+        return view('admin.mi-cuenta.show', compact('admin'));
     }
 }

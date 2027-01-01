@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('email')->nullable();
             $table->string('password')->nullable();
-            $table->enum('rol', ['administradora', 'cliente']);
+            $table->enum('rol', ['admin', 'cliente']);
             $table->enum('estado', ['sin_acceso', 'pendiente_activacion', 'activo']);
             $table->boolean('bloqueado')->default(false);
             $table->dateTime('fecha_hora_registro');
