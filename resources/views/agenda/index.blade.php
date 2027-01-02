@@ -4,14 +4,15 @@
     $tz = 'Europe/Madrid';
     $ahora = Carbon::now($tz);
     $diasMap = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
-    $inicioSemana = $ahora->copy()->startOfWeek(Carbon::MONDAY);
+    $inicioSemana = $inicioSemana ?? $ahora->copy()->startOfWeek(Carbon::MONDAY);
+    $finSemana = $inicioSemana->copy()->endOfWeek(Carbon::SUNDAY);
 
     $citasVigentes = collect();
     $mostrarPrecio = false;
     $monedaConfig = 'EUR';
     $simboloMoneda = static fn (string $codigo): string => $codigo === 'USD' ? '$' : '€';
     $horariosPorDia = array_fill_keys($diasMap, []);
-    $fechaLimite = $ahora->copy()->endOfDay();
+    $fechaLimite = $fechaLimite ?? $ahora->copy()->endOfDay();
     $serviciosLista = $servicios;
 
     if ($cliente !== null) {
@@ -24,13 +25,12 @@
             ->sortBy(static fn ($cita): string => $cita->fecha_hora_inicio->format('Y-m-d H:i:s'))
             ->values();
 
-        // Datos de la semana actual para la rama sin citas activas (FR-029)
+        // Datos de la semana visible para la rama sin citas activas (FR-029)
         foreach ($horarios as $tramo) {
             if (array_key_exists($tramo->dia_semana, $horariosPorDia)) {
                 $horariosPorDia[$tramo->dia_semana][] = $tramo;
             }
         }
-        $fechaLimite = $ahora->copy()->addDays((int) ($configuracion['dias_max_antelacion_reserva'] ?? 30))->endOfDay();
     }
 @endphp
 
@@ -191,32 +191,60 @@
     @else
         {{-- Rama FR-029 / FR-030: clienta sin citas activas vigentes → agenda semanal + selector de servicios --}}
         <section aria-labelledby="agenda-semanal-heading" class="space-y-4">
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-col gap-3 rounded-md border border-neutral-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h2 id="agenda-semanal-heading" class="text-lg font-semibold text-neutral-900">
                         {{ __('messages.agenda.week_title') }}
                     </h2>
-                    <p class="text-sm text-neutral-600">
+                    <p class="text-sm font-medium text-neutral-800">
+                        {{ __('messages.citas.week_range', ['inicio' => $inicioSemana->format('d/m/Y'), 'fin' => $finSemana->format('d/m/Y')]) }}
+                    </p>
+                    <p class="text-xs text-neutral-600">
                         {{ __('messages.agenda.week_subtitle', ['days' => $configuracion['dias_max_antelacion_reserva'], 'min' => $configuracion['minutos_antelacion_reserva']]) }}
                     </p>
                 </div>
 
-                <nav aria-label="{{ __('messages.a11y.week_navigation') }}" class="flex items-center gap-2">
-                    <button
-                        type="button"
-                        disabled
-                        class="cursor-not-allowed rounded-md border border-neutral-200 bg-neutral-100 px-3 py-1.5 text-xs font-medium text-neutral-400"
+                <nav aria-label="{{ __('messages.a11y.week_navigation') }}" class="flex flex-wrap items-center gap-2">
+                    @if ($puedeRetroceder)
+                        <a
+                            href="{{ route('home', ['semana' => $inicioSemana->copy()->subWeek()->format('Y-m-d')]) }}"
+                            class="rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-800 hover:bg-neutral-100"
+                        >
+                            ← {{ __('messages.buttons.prev_week') }}
+                        </a>
+                    @else
+                        <button
+                            type="button"
+                            disabled
+                            class="cursor-not-allowed rounded-md border border-neutral-200 bg-neutral-100 px-3 py-1.5 text-xs font-medium text-neutral-400"
+                        >
+                            ← {{ __('messages.buttons.prev_week') }}
+                        </button>
+                    @endif
+
+                    <a
+                        href="{{ route('home') }}"
+                        class="rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-800 hover:bg-neutral-100"
                     >
-                        ← {{ __('messages.buttons.prev_week') }}
-                    </button>
-                    <button
-                        type="button"
-                        disabled
-                        title="{{ __('messages.buttons.mock_disabled_hint') }}"
-                        class="cursor-not-allowed rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-600"
-                    >
-                        {{ __('messages.buttons.next_week') }} →
-                    </button>
+                        {{ __('messages.buttons.current_week') }}
+                    </a>
+
+                    @if ($puedeAvanzar)
+                        <a
+                            href="{{ route('home', ['semana' => $inicioSemana->copy()->addWeek()->format('Y-m-d')]) }}"
+                            class="rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-800 hover:bg-neutral-100"
+                        >
+                            {{ __('messages.buttons.next_week') }} →
+                        </a>
+                    @else
+                        <button
+                            type="button"
+                            disabled
+                            class="cursor-not-allowed rounded-md border border-neutral-200 bg-neutral-100 px-3 py-1.5 text-xs font-medium text-neutral-400"
+                        >
+                            {{ __('messages.buttons.next_week') }} →
+                        </button>
+                    @endif
                 </nav>
             </div>
 

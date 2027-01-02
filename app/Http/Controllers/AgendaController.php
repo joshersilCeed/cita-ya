@@ -7,16 +7,22 @@ use App\Models\Configuracion;
 use App\Models\ExcepcionAgenda;
 use App\Models\HorarioSemanal;
 use App\Models\Servicio;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class AgendaController extends Controller
 {
+    private const string TIMEZONE = 'Europe/Madrid';
+
     /**
      * Show the public weekly agenda adapted to the authenticated user or guest visitor.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
+        $ahora = Carbon::now(self::TIMEZONE);
+        $inicioSemanaActual = $ahora->copy()->startOfWeek(Carbon::MONDAY);
         $usuario = Auth::user();
 
         if (! $usuario) {
@@ -28,6 +34,10 @@ class AgendaController extends Controller
                 'servicios' => collect(),
                 'citasActivasUsuario' => collect(),
                 'tramosOcupados' => collect(),
+                'inicioSemana' => $inicioSemanaActual,
+                'fechaLimite' => $ahora->copy()->endOfDay(),
+                'puedeRetroceder' => false,
+                'puedeAvanzar' => false,
             ]);
         }
 
@@ -43,17 +53,51 @@ class AgendaController extends Controller
             'moneda',
         ]);
 
+        // Navegación semanal acotada entre la semana actual y la semana de hoy + dias_max_antelacion_reserva (FR-029)
+        $diasMax = (int) ($configuracion['dias_max_antelacion_reserva'] ?? 30);
+        $fechaLimite = $ahora->copy()->addDays($diasMax)->endOfDay();
+        $inicioUltimaSemana = $fechaLimite->copy()->startOfWeek(Carbon::MONDAY);
+
+        $semanaParam = $request->query('semana');
+        try {
+            $fechaBase = is_string($semanaParam) && $semanaParam !== ''
+                ? Carbon::parse($semanaParam, self::TIMEZONE)
+                : $ahora->copy();
+        } catch (\Throwable) {
+            $fechaBase = $ahora->copy();
+        }
+
+        $inicioSemana = $fechaBase->copy()->startOfWeek(Carbon::MONDAY);
+        if ($inicioSemana->lt($inicioSemanaActual)) {
+            $inicioSemana = $inicioSemanaActual->copy();
+        } elseif ($inicioSemana->gt($inicioUltimaSemana)) {
+            $inicioSemana = $inicioUltimaSemana->copy();
+        }
+
+        $finSemana = $inicioSemana->copy()->endOfWeek(Carbon::SUNDAY);
+        $puedeRetroceder = $inicioSemana->gt($inicioSemanaActual);
+        $puedeAvanzar = $inicioSemana->lt($inicioUltimaSemana);
+
+        $inicioRango = $inicioSemana->format('Y-m-d H:i:s');
+        $finRango = $finSemana->format('Y-m-d H:i:s');
+
         $horarios = HorarioSemanal::query()->orderBy('hora_inicio')->get();
-        $excepciones = ExcepcionAgenda::query()->orderByDesc('fecha_hora_inicio')->get();
+        $excepciones = ExcepcionAgenda::query()
+            ->where('fecha_hora_inicio', '<=', $finRango)
+            ->where('fecha_hora_fin', '>=', $inicioRango)
+            ->orderByDesc('fecha_hora_inicio')
+            ->get();
 
         $servicios = Servicio::query()
             ->whereIn('sexo_aplicable', ['ambos', $usuario->sexo])
             ->orderBy('nombre')
             ->get();
 
-        // Intervalos ocupados de citas activas (sin datos personales de terceros por RGPD)
+        // Intervalos ocupados de citas activas de la semana visible (sin datos personales de terceros por RGPD)
         $tramosOcupados = Cita::query()
             ->where('estado', 'activa')
+            ->where('fecha_hora_inicio', '<=', $finRango)
+            ->where('fecha_hora_fin', '>=', $inicioRango)
             ->get(['fecha_hora_inicio', 'fecha_hora_fin']);
 
         $citasActivasUsuario = Cita::with('servicios')
@@ -69,6 +113,10 @@ class AgendaController extends Controller
             'servicios',
             'citasActivasUsuario',
             'tramosOcupados',
+            'inicioSemana',
+            'fechaLimite',
+            'puedeRetroceder',
+            'puedeAvanzar',
         ));
     }
 }
