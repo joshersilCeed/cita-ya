@@ -7,28 +7,28 @@ use App\Models\Configuracion;
 use App\Models\ExcepcionAgenda;
 use App\Models\HorarioSemanal;
 use App\Models\Servicio;
-use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class AgendaController extends Controller
 {
     /**
-     * ID del cliente titular simulado mientras no hay autenticación.
-     * Corresponde a Laura Martínez Gómez (ID 2 en el seeder).
-     */
-    private const int SIMULATED_CLIENT_ID = 2;
-
-    /**
-     * Show the public weekly agenda (simulated for titular client ID 2).
+     * Show the public weekly agenda adapted to the authenticated user or guest visitor.
      */
     public function index(): View
     {
-        $usuario = User::query()
-            ->where('rol', 'cliente')
-            ->find(self::SIMULATED_CLIENT_ID);
+        $usuario = Auth::user();
 
         if (! $usuario) {
-            abort(404, __('messages.errors.cliente_not_found'));
+            return view('agenda.index', [
+                'cliente' => null,
+                'configuracion' => null,
+                'horarios' => collect(),
+                'excepciones' => collect(),
+                'servicios' => collect(),
+                'citasActivasUsuario' => collect(),
+                'tramosOcupados' => collect(),
+            ]);
         }
 
         // Exponer únicamente los campos permitidos en la zona pública (FR-018)
@@ -58,7 +58,7 @@ class AgendaController extends Controller
 
         $citasActivasUsuario = Cita::with('servicios')
             ->where('estado', 'activa')
-            ->where('usuario_id', self::SIMULATED_CLIENT_ID)
+            ->where('usuario_id', $usuario->id)
             ->get();
 
         return view('agenda.index', compact(

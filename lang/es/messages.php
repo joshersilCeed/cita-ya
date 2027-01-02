@@ -13,7 +13,7 @@ return [
 
     // Aplicación y navegación común
     'app.salon_name' => 'Peluquería Davinia',
-    'app.mock_notice' => 'Boceto visual del MVP con datos mock. Las acciones de guardado, alta, edición, baja y sesión aún no están operativas.',
+    'app.mock_notice' => 'Boceto visual con datos mock. Las acciones de guardado, edición y eliminación aún no están operativas.',
     'nav.main' => 'Navegación principal',
     'nav.home' => 'Inicio',
     'nav.privacidad' => 'Política de privacidad',
@@ -63,6 +63,7 @@ return [
     'buttons.current_week' => 'Semana actual',
     'buttons.mock_disabled_hint' => 'Acción visual pendiente de implementación',
     'buttons.add_slot' => 'Añadir tramo',
+    'buttons.select_service' => 'Añadir',
 
     // Etiquetas comunes de campos
     'labels.id' => 'ID',
@@ -152,6 +153,8 @@ return [
     'agenda.title' => 'Tu agenda de citas',
     'agenda.subtitle' => 'Consulta tus próximas citas o solicita una nueva reserva en los tramos disponibles.',
     'agenda.greeting' => 'Hola, :nombre',
+    'agenda.guest_title' => 'Inicia sesión para consultar la agenda',
+    'agenda.guest_subtitle' => 'Identifícate con tu correo electrónico y contraseña para ver tus citas o consultar la disponibilidad semanal.',
     'agenda.active_title' => 'Tus citas activas',
     'agenda.active_subtitle' => 'Ya dispones de citas activas vigentes. Podrás reservar una nueva cita desde la agenda cuando no tengas ninguna activa pendiente.',
     'agenda.active_count' => ':count cita activa vigente|:count citas activas vigentes',

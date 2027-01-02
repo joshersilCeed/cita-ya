@@ -14,7 +14,7 @@ Route::get('/', [AgendaController::class, 'index'])->name('home');
 Route::view('/privacidad', 'privacidad')->name('privacidad');
 
 // Rutas de administración
-Route::prefix('admin')->name('admin.')->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::redirect('/', '/admin/citas');
 
     Route::resource('servicios', ServicioController::class)->only(['index', 'edit']);

@@ -3,36 +3,94 @@
 
     $tz = 'Europe/Madrid';
     $ahora = Carbon::now($tz);
-    $mostrarPrecio = (bool) ($configuracion['mostrar_precio'] ?? false);
-    $monedaConfig = (string) ($configuracion['moneda'] ?? 'EUR');
-    $simboloMoneda = static fn (string $codigo): string => $codigo === 'USD' ? '$' : '€';
-
-    // Filtrar únicamente citas activas vigentes (fecha_hora_fin > ahora) y ordenarlas cronológicamente
-    $citasVigentes = $citasActivasUsuario
-        ->filter(static fn ($cita): bool => $cita->fecha_hora_fin->copy()->shiftTimezone($tz)->gt($ahora))
-        ->sortBy(static fn ($cita): string => $cita->fecha_hora_inicio->format('Y-m-d H:i:s'))
-        ->values();
-
-    // Datos de la semana actual para la rama sin citas activas (FR-029)
-    $inicioSemana = $ahora->copy()->startOfWeek(Carbon::MONDAY);
     $diasMap = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
+    $inicioSemana = $ahora->copy()->startOfWeek(Carbon::MONDAY);
+
+    $citasVigentes = collect();
+    $mostrarPrecio = false;
+    $monedaConfig = 'EUR';
+    $simboloMoneda = static fn (string $codigo): string => $codigo === 'USD' ? '$' : '€';
     $horariosPorDia = array_fill_keys($diasMap, []);
-    foreach ($horarios as $tramo) {
-        if (array_key_exists($tramo->dia_semana, $horariosPorDia)) {
-            $horariosPorDia[$tramo->dia_semana][] = $tramo;
-        }
-    }
-    $fechaLimite = $ahora->copy()->addDays((int) $configuracion['dias_max_antelacion_reserva'])->endOfDay();
+    $fechaLimite = $ahora->copy()->endOfDay();
     $serviciosLista = $servicios;
+
+    if ($cliente !== null) {
+        $mostrarPrecio = (bool) ($configuracion['mostrar_precio'] ?? false);
+        $monedaConfig = (string) ($configuracion['moneda'] ?? 'EUR');
+
+        // Filtrar únicamente citas activas vigentes (fecha_hora_fin > ahora) y ordenarlas cronológicamente
+        $citasVigentes = $citasActivasUsuario
+            ->filter(static fn ($cita): bool => $cita->fecha_hora_fin->copy()->shiftTimezone($tz)->gt($ahora))
+            ->sortBy(static fn ($cita): string => $cita->fecha_hora_inicio->format('Y-m-d H:i:s'))
+            ->values();
+
+        // Datos de la semana actual para la rama sin citas activas (FR-029)
+        foreach ($horarios as $tramo) {
+            if (array_key_exists($tramo->dia_semana, $horariosPorDia)) {
+                $horariosPorDia[$tramo->dia_semana][] = $tramo;
+            }
+        }
+        $fechaLimite = $ahora->copy()->addDays((int) ($configuracion['dias_max_antelacion_reserva'] ?? 30))->endOfDay();
+    }
 @endphp
 
 <x-layout :title="__('messages.agenda.title')" area="public">
     <x-page-header
         :title="__('messages.agenda.title')"
-        :subtitle="__('messages.agenda.greeting', ['nombre' => $cliente['name']])"
+        :subtitle="$cliente !== null ? __('messages.agenda.greeting', ['nombre' => $cliente['name']]) : __('messages.agenda.subtitle')"
     />
 
-    @if ($citasVigentes->isNotEmpty())
+    @if ($cliente === null)
+        {{-- Rama 1.1: visitante no autenticado → agenda vacía con aviso para iniciar sesión --}}
+        <section aria-labelledby="guest-login-heading" class="relative">
+            <div aria-hidden="true" class="pointer-events-none grid grid-cols-1 gap-3 opacity-40 select-none sm:grid-cols-2 lg:grid-cols-7">
+                @foreach ($diasMap as $indice => $claveDia)
+                    @php
+                        $diaFecha = $inicioSemana->copy()->addDays($indice);
+                    @endphp
+                    <div class="flex min-h-40 flex-col rounded-md border border-neutral-200 bg-white p-3">
+                        <div class="border-b border-neutral-100 pb-2">
+                            <p class="text-sm font-semibold text-neutral-900">{{ __('messages.dias.'.$claveDia) }}</p>
+                            <p class="text-xs text-neutral-500">{{ $diaFecha->format('d/m') }}</p>
+                        </div>
+                        <div class="mt-3 flex flex-col gap-2">
+                            <div class="h-8 rounded border border-neutral-200 bg-neutral-100"></div>
+                            <div class="h-8 rounded border border-neutral-200 bg-neutral-100"></div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="absolute inset-0 flex items-center justify-center p-4">
+                <div class="flex w-full max-w-md flex-col items-center gap-4 rounded-md border border-neutral-300 bg-white p-6 text-center shadow-sm">
+                    <div class="flex flex-col gap-1.5">
+                        <h2 id="guest-login-heading" class="text-lg font-semibold text-neutral-900">
+                            {{ __('messages.agenda.guest_title') }}
+                        </h2>
+                        <p class="text-sm text-neutral-600">
+                            {{ __('messages.agenda.guest_subtitle') }}
+                        </p>
+                    </div>
+
+                    <a
+                        href="{{ route('login') }}"
+                        class="inline-flex items-center justify-center rounded-md bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-neutral-800 focus:outline-none focus:ring-2 focus:ring-neutral-700 focus:ring-offset-2"
+                    >
+                        {{ __('messages.nav.login') }}
+                    </a>
+
+                    <p class="text-xs text-neutral-500">
+                        {{ __('messages.auth.privacy_notice') }}
+                        <a
+                            href="{{ route('privacidad') }}"
+                            class="font-medium text-neutral-800 underline hover:text-neutral-600"
+                        >
+                            {{ __('messages.auth.privacy_link') }}</a>.
+                    </p>
+                </div>
+            </div>
+        </section>
+    @elseif ($citasVigentes->isNotEmpty())
         {{-- Rama FR-030: clienta con una o varias citas activas vigentes --}}
         <section aria-labelledby="citas-activas-heading" class="space-y-4">
             <div class="rounded-md border border-neutral-200 bg-white p-4 sm:p-5">
@@ -278,7 +336,7 @@
                                 title="{{ __('messages.buttons.mock_disabled_hint') }}"
                                 class="cursor-not-allowed rounded border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium text-neutral-500"
                             >
-                                {{ __('messages.labels.optional') }}
+                                {{ __('messages.buttons.select_service') }}
                             </button>
                         </div>
                     </div>

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class MiCuentaController extends Controller
@@ -13,11 +13,9 @@ class MiCuentaController extends Controller
      */
     public function show(): View
     {
-        $admin = User::query()
-            ->where('rol', 'admin')
-            ->first();
+        $admin = Auth::user();
 
-        if (! $admin) {
+        if (! $admin || $admin->rol !== 'admin') {
             abort(404, __('messages.errors.admin_not_found'));
         }
 
